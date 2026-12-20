@@ -202,9 +202,7 @@
       "border": "#E4E1D9",
       "input_border": "#88867F",
       "accent_hover_surface": "#F1EFEA",
-      "sidebar": "#FFFFFF",
-      "sidebar_foreground": "#3E4047",
-      "sidebar_border": "#ECEAE4"
+      "sidebar": "Always dark, in both modes: #111216 frame with the dark theme colours on it"
     },
     "dark_theme": {
       "canvas_background": "#111216",
@@ -352,13 +350,13 @@
     "warm_temperature_wash": {
       "purpose": "A very light amber/peach glow, like a temperature gradient, rising from the bottom and fading out going up.",
       "dashboard_canvas": "radial-gradient(140% 70% at 50% 112%, rgba(255,184,88,0.20), rgba(255,150,90,0.07) 42%, transparent 78%)",
-      "collapsed_sidebar_rail": "linear-gradient(0deg, rgba(255,184,88,0.19) 0%, rgba(255,150,90,0.065) 32%, transparent 65%)",
       "chart_cards": "linear-gradient(0deg, rgba(255,184,88,0.09) 0%, rgba(255,150,90,0.028) 40%, transparent 70%)",
       "dark_mode": "Same shapes at about half the alpha.",
       "rules": [
         "Bottom to top, never top to bottom.",
         "Subtle: it should be felt, not seen as a colour block.",
-        "Never behind dense tables or forms."
+        "Never behind dense tables or forms.",
+        "Never in the sidebar or the phone drawer."
       ]
     }
   },
@@ -530,7 +528,7 @@
     "sidebar_padding_px": 12,
     "density_modes": {
       "comfortable": {
-        "component_padding_px": 16,
+        "component_padding_px": 12,
         "table_row_height_px": 52
       },
       "standard": {
@@ -564,11 +562,11 @@
     "full_pill_px": 9999,
     "component_mapping": {
       "main_canvas_panel": "28px from sm (rounded-tile), 32px from lg (rounded-frame); edge to edge on phones",
-      "cards_tiles_sidebar_card": "28px (rounded-tile) with border-edge; 24px on phones (rounded-tile-sm). The sidebar is not a card",
       "modals": "28px (rounded-tile); bottom sheet on phones",
       "dropdowns_popovers_flyouts": "20px (rounded-popup)",
       "inputs_and_menu_items": "rounded-xl (about 16.8px with --radius 0.75rem)",
-      "buttons_nav_chips_search_toolbar": "pill (9999px)"
+      "buttons_nav_chips_search_toolbar": "pill (9999px)",
+      "cards_tiles": "28px (rounded-tile) with border-edge; 24px on phones (rounded-tile-sm). The sidebar is not a card"
     },
     "rules": [
       "Use generous rounded corners for large surfaces.",
@@ -705,7 +703,7 @@
       "title_size_px": 32,
       "subtitle_size_px": 14,
       "title_subtitle_gap_px": 6,
-      "bottom_gap_px": 24,
+      "bottom_gap_px": 12,
       "actions_alignment": "Align existing page actions consistently with the heading where space permits.",
       "breadcrumbs": "Restyle existing breadcrumbs without changing their destinations."
     },
@@ -721,7 +719,7 @@
     "cards": {
       "background": "var(--main-surface)",
       "border_radius_px": 28,
-      "padding_px": 20,
+      "padding_px": 12,
       "gap_px": 12,
       "border": "Hairline border-black/[0.04]",
       "shadow": "none or extra_small",
@@ -1036,7 +1034,7 @@
     "dividers": {
       "height_px": 1,
       "background": "var(--divider)",
-      "vertical_spacing_px": 16,
+      "vertical_spacing_px": 12,
       "style": "Subtle and unobtrusive"
     },
     "sliders": {
@@ -1150,8 +1148,8 @@
     "apply_only_if_calendar_or_date_components_exist": true,
     "calendar_container": {
       "background": "var(--main-surface)",
-      "border_radius_px": 20,
-      "padding_px": 16
+      "border_radius_px": 28,
+      "padding_px": 12
     },
     "calendar_header": {
       "font_size_px": 18,
@@ -1222,7 +1220,7 @@
       "trigger_height_px": 42,
       "trigger_radius_px": 12,
       "popover_radius_px": 18,
-      "popover_padding_px": 16,
+      "popover_padding_px": 12,
       "calendar_icon_size_px": 18,
       "shadow": "large"
     },
@@ -1242,7 +1240,7 @@
   },
   "data_tables": {
     "container_background": "var(--main-surface)",
-    "container_radius_px": 16,
+    "container_radius_px": 28,
     "header_background": "var(--secondary-surface)",
     "header_height_px": 44,
     "row_height_px": 48,
@@ -1282,10 +1280,10 @@
   },
   "forms_and_workflows": {
     "form_surface": "var(--main-surface)",
-    "container_radius_px": 20,
-    "container_padding_px": 24,
-    "field_gap_px": 16,
-    "section_gap_px": 28,
+    "container_radius_px": 28,
+    "container_padding_px": 12,
+    "field_gap_px": 12,
+    "section_gap_px": 12,
     "section_heading_size_px": 18,
     "label_font_weight": 500,
     "helper_text_size_px": 12,
@@ -1311,7 +1309,7 @@
       "Maintain visibility of validation and security messages."
     ],
     "edit_and_create_forms": "Grouped into titled Kakoi cards; two columns on desktop, one on phones; sticky action bar on long forms.",
-    "modal_forms": "Same field styles as pages; 28px radius (rounded-[1.75rem]), no grey footer band; on phones dialogs become bottom sheets or full-height screens.",
+    "modal_forms": "Same field styles as pages; 28px radius (rounded-tile), no grey footer band; on phones dialogs become bottom sheets or full-height screens.",
     "date_pickers_dropdowns": "Popovers with 20px radius (rounded-[1.25rem]), card surface, Satoshi, pill trigger, consistent with selects and comboboxes.",
     "rich_text_editor": "Full toolbar with readable (>=18px) icons in a pill toolbar, grouped controls, same border and radius as inputs.",
     "searchable_select": "One dropdown for one or several values: search, Select all, the list, and a fixed Create new button in the footer."
@@ -1319,7 +1317,7 @@
   "overlays_and_feedback": {
     "modals": {
       "border_radius_px": 28,
-      "padding_px": 24,
+      "padding_px": 12,
       "small_width_px": 400,
       "medium_width_px": 560,
       "large_width_px": 800,
@@ -1337,7 +1335,7 @@
       "desktop_width_px": 480,
       "large_width_px": 640,
       "mobile_width": "100%",
-      "padding_px": 24,
+      "padding_px": 12,
       "background": "var(--main-surface)",
       "shadow": "large"
     },
@@ -1393,11 +1391,11 @@
     "rule": "These visual treatments apply only when the corresponding module already exists.",
     "kanban": {
       "column_background": "var(--secondary-surface)",
-      "column_radius_px": 16,
+      "column_radius_px": 24,
       "card_background": "var(--main-surface)",
-      "card_radius_px": 16,
-      "card_padding_px": 14,
-      "column_gap_px": 16,
+      "card_radius_px": 18,
+      "card_padding_px": 12,
+      "column_gap_px": 12,
       "card_gap_px": 10,
       "preserve_drag_and_drop": true,
       "preserve_columns_and_statuses": true
@@ -1428,9 +1426,9 @@
       "preserve_upload_download_and_access_behavior": true
     },
     "employee_and_customer_profiles": {
-      "profile_card_radius_px": 20,
+      "profile_card_radius_px": 28,
       "profile_avatar_size_px": 64,
-      "section_gap_px": 24,
+      "section_gap_px": 12,
       "preserve_profile_fields_and_actions": true
     },
     "financial_interfaces": {
@@ -1456,7 +1454,7 @@
       "preserve_ai_behavior_and_tool_permissions": true
     },
     "authentication_screens": {
-      "form_container_radius_px": 24,
+      "form_container_radius_px": 28,
       "form_max_width_px": 440,
       "input_height_px": 48,
       "primary_button_height_px": 48,
@@ -1464,9 +1462,9 @@
       "preserve_security_and_verification_steps": true
     },
     "settings_pages": {
-      "section_radius_px": 16,
-      "section_gap_px": 24,
-      "row_padding_vertical_px": 16,
+      "section_radius_px": 28,
+      "section_gap_px": 12,
+      "row_padding_vertical_px": 12,
       "preserve_all_existing_settings": true
     }
   },
@@ -1562,16 +1560,16 @@
     },
     "desktop": {
       "grid_columns": 12,
-      "page_padding_px": 28,
-      "card_gap_px": 16,
-      "sidebar_width_px": 248,
+      "page_padding_px": 12,
+      "card_gap_px": 12,
+      "sidebar_width_px": 260,
       "widths": ">=1440",
       "max_content_width": "no hard cap on lists; forms and detail pages cap readable line length"
     },
     "tablet": {
       "grid_columns": 8,
-      "page_padding_px": 16,
-      "card_gap_px": 14,
+      "page_padding_px": 12,
+      "card_gap_px": 12,
       "navigation_behavior": "Preserve existing responsive navigation behavior.",
       "widths": "768-1023",
       "navigation": "bottom dock + drawer",
@@ -1579,7 +1577,7 @@
     },
     "mobile": {
       "grid_columns": 4,
-      "page_padding_px": 16,
+      "page_padding_px": 12,
       "card_gap_px": 12,
       "page_title_size_px": 26,
       "card_heading_size_px": 17,
@@ -1634,7 +1632,7 @@
     "laptop": {
       "widths": "1024-1439",
       "grid_columns": 12,
-      "navigation": "framed sidebar (collapsible)"
+      "navigation": "dark sidebar in the frame (collapsible)"
     },
     "rules_added": [
       "No horizontal page scroll at any width (document.scrollingElement.scrollWidth <= innerWidth).",
