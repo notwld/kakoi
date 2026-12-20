@@ -163,13 +163,13 @@ All floating surfaces share one look: 20px radius, `bg-popover`, `shadow-dropdow
 
 **Dialog** (`components/ui/dialog.tsx`)
 - Popup: `rounded-tile bg-card p-tile shadow-modal ring-1 ring-border/60 sm:max-w-lg max-h-[calc(100vh-3rem)] overflow-y-auto`, with a fade and zoom-95 over 200ms.
-  - That radius is 28px. The Kakoi rules table says 24px for modals; see leftovers.
+  - That radius is 28px (`rounded-tile`).
 - Overlay: `bg-black/35`.
 - **On phones it is a bottom sheet:**
   `max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(var(--space),env(safe-area-inset-bottom))] max-sm:ring-0`.
   It slides in from the bottom instead of zooming.
 - **Close button is neutral:** a ghost `icon-sm` button, `absolute top-4 right-4 rounded-full text-muted-foreground focus-visible:bg-muted focus-visible:ring-0`.
-- **Header:** `px-6 pt-6 pr-14 pb-2`, bleeding to the edges with negative margins.
+- **Header:** `pr-14 pb-tile`, so the title keeps clear of the close button.
   - Title: `text-[1.3rem] leading-7 font-medium tracking-title`.
   - Description: `text-label leading-[18px] text-muted-foreground`.
 - **Footer has no grey band:** `mt-2 flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end`. Buttons stack (primary on top) on phones.
@@ -197,7 +197,7 @@ const reason = await promptAction("Move to reimbursement?", { placeholder: "e.g.
 - The confirm label is the leading verb (Delete, Remove, Discard, Disconnect, Close, Cancel…), else "Confirm". A "Cancel" verb becomes "Yes, cancel".
 - The button is `destructive` automatically when the message names a destructive verb. Override with `{ confirmLabel, destructive }`.
 - One `<ConfirmHost />` is mounted in `app/layout.tsx`, next to `<Toaster />`.
-- Buttons: `outline` Cancel plus the confirm button, in `mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`.
+- Buttons: `outline` Cancel plus the confirm button, in `mt-tile flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`.
 - Its popup still uses `rounded-[14px]` and a raw `rgba(15,23,42,0.32)` backdrop; see leftovers.
 
 ## 7. Toasts
@@ -262,9 +262,9 @@ A smaller standalone version, with the same anatomy and no server code, is `demo
    - On phones the create button becomes a `h-10 rounded-full px-4` "New" next to the title.
    - Page lists search through the **app search** in the shell (`useSyncHeaderListSearch`). Only `state.local` tables (forms, dialogs) render their own `h-9 pl-8` search input.
 3. **Selection bar:** replaces the toolbar while rows are ticked. It shows "N selected on this page". Grouped bulk actions become dropdowns, and more than three plain actions spill into "More actions ▾". It ends with a ghost Clear.
-4. **Tab row:** `px-0 pt-1 pb-3 sm:px-4`, with `tabsExtra` after the tabs and `tabsEnd` pushed right.
+4. **Tab row:** `pb-tile`, with `tabsExtra` after the tabs and `tabsEnd` pushed right.
 5. **Active filter chips** (`active-filter-chips.tsx`).
-6. **Inset scroller:** `relative mx-0 sm:mx-3`, so the table sits inset from the card edge.
+6. **Inset scroller:** `relative`; the tile's own 12px padding insets the table from the edge.
    - Inner `.mo-table-scroll @container/table overflow-auto`.
    - A right-edge fade (`w-8 bg-gradient-to-l from-card`) shows below `lg`.
 7. **Header:** sticky `top-0`, `bg-muted`, uppercase.
@@ -397,12 +397,12 @@ Source: `components/forms/field.tsx`, `form-page.tsx`, `line-table.tsx`.
 
 **FormSection** (on a FormPage) is a Kakoi card with a title column:
 ```
-min-w-0 rounded-tile border border-edge bg-surface p-tile shadow-tile mt-4 first:mt-0
+min-w-0 rounded-tile border border-edge bg-surface p-tile shadow-tile mt-tile first:mt-0
 title ? xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-x-10
 ```
 - Title: `text-[15px] font-medium tracking-[-0.01em]`. Description: `text-[13px] leading-relaxed text-muted-foreground`. `headerEnd` sits under them from `xl`.
-- Fields stack with `gap-[var(--field-gap)]`, which is 1rem.
-- Inside dialogs and sheets the same component is a plain block, `border-b border-border/70 py-6`.
+- Fields stack with `gap-[var(--field-gap)]`, which is 12px.
+- Inside dialogs and sheets the same component is a plain block, `border-b border-border/70 py-tile`.
 
 **FormCard** is a titled card for two-column resource pages. It uses the same card shell with `p-tile` and stacked labels.
 
@@ -424,7 +424,7 @@ title ? xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-x-10
   - `FormChoiceList` with `FormChoiceRow`.
 
 **Identity card** (top of the settings profile page, `app/(app)/t/[tenantId]/settings/profile/page.tsx`)
-- A card with `flex flex-wrap items-center gap-5 p-tile`.
+- A card with `flex flex-wrap items-center gap-tile p-tile`.
 - Logo tile: `size-20 rounded-tile-sm bg-muted ring-1 ring-edge dark:bg-white`, with `<img src="/brand/emblem.webp" className="size-14 object-contain">`.
 - "Workspace" caption, then the name in `text-[1.6rem] font-medium tracking-[-0.03em]`.
 - Chips (`rounded-full bg-muted px-3 py-1.5 text-xs font-medium`) for timezone, currency, locale and weight unit.
@@ -505,7 +505,7 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
   - `.dash-fit` zooms to 0.84 at 1024–1279px, 0.9 at 1280–1499px and 1.12 at 2200px and up.
 
 **Palette.** Use only `var(--chart-1..10)`.
-- Default theme: chart-1 `#1f4fe0` (cobalt), chart-2 `#0f766e` (teal), chart-3 `#b91c1c`, chart-4 `#ff6238` (orange highlight), chart-5 `#16a34a`, chart-6 `#e4ae35`, chart-7 `#71717a`, chart-8 `#a855f7`, chart-9 `#a1a1aa`, chart-10 `#10b58e`.
+- Default theme: chart-1 `#1f4fe0` (cobalt), chart-2 `#0f766e` (teal), chart-3 `#b91c1c`, chart-4 `#ff6238` (orange), chart-5 `#16a34a`, chart-6 `#e4ae35`, chart-7 `#71717a`, chart-8 `#a855f7`, chart-9 `#a1a1aa`, chart-10 `#10b58e`.
 - `ACCENTS` gives one colour per list item, in the order chart-2, chart-4, chart-8, chart-10, chart-6, chart-1.
 - `tint(i, color?)` gives a soft tile: `{ background: color-mix(color 14%, transparent), color }`.
 
@@ -514,7 +514,7 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
 1. **Hatched column chart** (`ColumnChart`): totals against an outcome per period, as in Orders performance.
    - Each column is a `rounded-full bg-hatch` full-height track.
    - Inside it sits the total (`bg-foreground/[0.1]`), and inside that the outcome part, filled with `partColor`.
-   - **The focused column**, which is the peak or the hovered one, turns orange: total `color-mix(chart-4 22%)`, part `var(--chart-4)`. Its **glow** is `shadow-[0_6px_16px_-4px_color-mix(in_srgb,var(--chart-4)_70%,transparent)]`.
+   - **The focused column**, which is the peak or the hovered one, turns the brand colour: total `color-mix(primary 22%)`, part `var(--primary)`. Its **glow** is `shadow-[0_6px_16px_-4px_color-mix(in_srgb,var(--primary)_70%,transparent)]`.
    - A dashed average line (`border-t border-dashed border-foreground/35`) runs across, with its label in a **left gutter** (`pl-14`): an inverted pill `w-12 rounded-full text-[11px] font-semibold`, so it never sits on a column.
    - The tooltip is an inverted `rounded-xl px-2.5 py-1.5 text-[11px]` card above the focused column.
    - X labels are `text-[11px]`, centred under each column, with every `labelEvery`-th one shown. The focused date is always shown in `font-semibold text-foreground`.
@@ -538,7 +538,7 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
 5. **Product rank list** (`ProductBars`): a thumbnail plus the name over a `h-1.5` hatched share bar.
    - `RankMark` is a numbered `size-5` circle in the accent colour, pinned to the thumbnail corner.
    - The trophy and medal icons used before `bbf7ee36` were replaced by these rank marks.
-6. **Class columns** (`ClassColumns`): pill columns on a `rounded-popup bg-muted/50 p-4` tile that double as tabs (`role="tab"`).
+6. **Class columns** (`ClassColumns`): pill columns on a `rounded-inner bg-muted/50 p-tile` tile that double as tabs (`role="tab"`).
    - Count chips float above each fill. The active column turns `var(--primary)` and its chip turns chart-4.
    - Phones get a 4 × 2 grid of tiles instead.
 7. **Client delivery-ratio column:** `ClientsTable` shows the ratio as a `tint()` pill (chart-5 on target, chart-4 below) and revenue as a hatched `h-2` bar.
@@ -567,7 +567,7 @@ Source: `components/dashboard/metric-strip.tsx`.
   - Value: `mt-3 text-[1.15rem] min-[400px]:text-[1.3rem] sm:text-[1.85rem] font-medium tracking-[-0.04em] tabular-nums`. `tone` turns it `text-danger` or `text-warning`.
   - Delta pill: `rounded-full px-2 py-0.5 font-medium` with an arrow. Better is `bg-chart-10 text-white`, worse is `bg-chart-4 text-white`, neutral is `bg-inverted`. "vs prior period" follows, hidden on phones.
 - **MetricStrip** shows page-level figures, such as the COD stages.
-  - From `sm` it is one card (`p-2 gap-2`) of soft tiles, `rounded-popup bg-muted/55 px-4 py-3.5`, with at most 4 columns.
+  - From `sm` it is one card (`p-tile gap-tile`) of soft tiles, `rounded-inner bg-muted/55 p-tile`, with at most 4 columns.
   - Linked tiles get `hover:bg-muted`. An `onSelect` tile marked `active` becomes `bg-primary text-primary-foreground`.
   - Figure: label `text-[13px] text-muted-foreground`, value `text-[1.45rem] font-medium tracking-[-0.035em]`, plus a detail line or a delta line.
   - On phones it is a divided list of rows.
@@ -588,8 +588,9 @@ Stroke widths in use:
 
 | Where | Size | Stroke |
 |---|---|---|
-| Header icon buttons (`components/app/app-header.tsx`) | 20px | 2 |
-| Sidebar items, expanded and collapsed (`components/app/app-sidebar.tsx`) | 18px | 1.8 |
+| Phone top bar buttons | 20px | 2 |
+| Sidebar rows | 16px | 1.8 |
+| Collapsed rail | 22px | 2 |
 | Mobile dock (`components/app/mobile-dock.tsx`) | 22px | 1.7, or 2 when active |
 | Raised "New" button | 26px | 2 |
 

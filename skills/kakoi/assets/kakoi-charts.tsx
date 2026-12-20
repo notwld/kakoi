@@ -342,7 +342,7 @@ export function DonutBreakdown({ rows, center, sub, format = String }: {
 }
 
 // ------------------------------------------------------------------------------------------------ ranked bars
-/** Ranked list (Kakoi): a round rank mark (the leader in brand orange), the name and figure, then a pill bar on a hatched track. */
+/** Ranked list (Kakoi): a round rank mark (the leader in the brand colour), the name and figure, then a pill bar on a hatched track. */
 export function RankList({ rows, format, ranked = true, sub }: {
   rows: { key: string; label: string; value: number; sub?: ReactNode }[]; format: (n: number) => string; ranked?: boolean; sub?: (row: { value: number; share: number }) => ReactNode;
 }) {

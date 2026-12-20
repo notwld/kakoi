@@ -134,12 +134,12 @@ The full spec is `kakoi-prompt-v2.json` in this folder. Read the sections a fix 
   - a cramped edit dialog;
   - a toolbar-less editor.
 
-## Where things live (reference app, `frontend/`)
-- **Tokens:**
-  - `src/app/globals.css`: light tokens in the `body:has(.product)` block, dark in `.dark body:has(.product)`, presets via `data-preset`, the warm wash near the end.
-  - Fonts: `src/lib/ui/fonts.ts` and `src/app/layout.tsx`.
-- **Shell:** `src/components/app/` (`app-shell.tsx`, `app-sidebar.tsx`, `app-header.tsx`, `mobile-dock.tsx`).
-- **Lists:** `src/components/data-table/data-table.tsx`.
-- **Primitives:** `src/components/ui/` (dialog, sheet, popover, calendar, date-range-picker, combobox, searchable-select, rich-text, and so on).
-- **Charts:** `src/components/dashboard/` and `src/components/evilcharts/`.
-- **Next.js note:** this version has breaking changes. Read `node_modules/next/dist/docs` before writing Next-specific code (frontend `AGENTS.md`).
+## Where things live (the demo app, `demo/` in the Kakoi repository)
+- **Tokens, presets and theme fonts:** `src/app/globals.css`. The part between the `kakoi` markers is copied from the skill's `kakoi-tokens.css`.
+- **Fonts and the script that sets the theme before the first paint:** `src/app/layout.tsx` and `src/lib/theme.ts`.
+- **Shell:** `src/components/shell.tsx`, the menu in `branched-menu.tsx`, the Appearance dialog in `appearance.tsx`.
+- **Lists:** `src/components/data-table.tsx`. **Dropdown:** `select.tsx`. **Buttons, tiles, fields, dialog:** `ui.tsx`.
+- **Charts:** `src/kakoi/kakoi-charts.tsx`, copied from the skill.
+- **Screens:** `src/components/screens/`. Log in and sign up use `ascii-logo.tsx`.
+
+The file paths in the two standards files belong to the private app the rules came from. They show how parts were split up, and don't exist in this repository or in yours.

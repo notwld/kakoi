@@ -179,7 +179,7 @@
     "use_css_variables_where_supported": true,
     "avoid_hardcoded_component_colors": true,
     "default_theme": "light",
-    "dark_theme_policy": "Style the existing dark theme if one exists. Do not introduce new theme functionality.",
+    "dark_theme_policy": "Style the existing dark theme if one exists. Add the Appearance dialog (colour mode and presets) only when the user wants themes.",
     "brand_override_policy": "Existing brand colors may override the primary accent token while preserving the neutral foundation and accessibility requirements.",
     "theme_inheritance": "All pages, modules and components must inherit the same centralized design system.",
     "tokens_in_one_file": "Colours, radii, hairlines, shadows, spacing and theme fonts live only in the global stylesheet. Components, SVG and canvas code use token names."
@@ -1051,7 +1051,7 @@
     "style": "Minimal contemporary analytical design",
     "chart_background": "transparent",
     "font_family": "inherit",
-    "axis_label_font_size_px": 11,
+    "axis_label_font_size_px": 12,
     "legend_font_size_px": 12,
     "gridline_color": "var(--border-subtle)",
     "axis_label_color": "var(--muted-text)",
@@ -1069,31 +1069,31 @@
       "#10B58E"
     ],
     "bar_chart": {
-      "bar_corner_radius_px": 6,
+      "bar_corner_radius_px": 9999,
       "bar_width_policy": "Responsive to data density",
       "highlight_selected_bar": true,
-      "inactive_bar_color": "var(--tertiary-surface)",
-      "optional_reference_pattern": "Subtle diagonal hatching",
+      "inactive_bar_color": "var(--foreground) at 86%",
+      "optional_reference_pattern": "Full-height hatched pill track behind each bar",
       "pattern_color": "var(--border-default)",
       "pattern_spacing_px": 5,
       "rules": "Use highlighted or inactive styling only when it accurately represents existing selection or comparison semantics."
     },
     "line_chart": {
-      "stroke_width_px": 2.5,
+      "stroke_width_px": 2.75,
       "line_cap": "round",
       "line_join": "round",
-      "marker_radius_px": 3,
-      "area_fill_opacity": 0.08,
+      "marker_radius_px": 4.5,
+      "area_fill_opacity": "20% at the line, fading to 0",
       "preserve_data_interpolation": true
     },
     "donut_chart": {
-      "inner_radius_percent": 72,
+      "inner_radius_percent": 66,
       "segment_gap_degrees": 2,
-      "corner_radius_px": 4,
+      "corner_radius_px": "round ends",
       "center_metric": "Restyle only when the metric already exists."
     },
     "sparkline": {
-      "stroke_width_px": 2,
+      "stroke_width_px": 2.5,
       "background": "transparent",
       "height_px": 40
     },
@@ -1102,7 +1102,7 @@
       "bar_radius_px": 9999,
       "row_gap_px": 8,
       "gridline_style": "Subtle",
-      "date_label_size_px": 11,
+      "date_label_size_px": 12,
       "current_date_indicator": "Thin accent line if already supported",
       "preserve_dependencies_and_task_dates": true
     },
@@ -1115,10 +1115,11 @@
       "value_alignment": "Consistent throughout comparable cards"
     },
     "chart_tooltip": {
-      "background": "var(--main-surface)",
+      "background": "var(--inverted)",
       "border_radius_px": 12,
       "padding_px": 12,
-      "shadow": "medium"
+      "shadow": "dropdown",
+      "text": "var(--inverted-foreground)"
     },
     "data_integrity_rules": [
       "Preserve all chart data.",
@@ -1139,7 +1140,7 @@
       "Charts sit in compact Kakoi tiles of different shapes (area, bar, donut, map, progress ticks), not one size repeated.",
       "Axis and legend text in Satoshi, >=12px desktop and >=13px phones, muted-foreground colour.",
       "Gridlines dashed and faint; no 3D, no heavy gradients; chart cards may carry the warm bottom wash.",
-      "Tooltips use the popover surface, 12px radius, dropdown shadow.",
+      "Tooltips are inverted cards: --inverted background, 12px text, bold tabular figures, dropdown shadow.",
       "Charts read token colours at runtime so presets and dark mode follow."
     ],
     "activity_heatmap": "Activity over a year: one square per day, a column per week, four steps of the accent colour, month and day labels, a Less to More key. Show fewer weeks on narrow tiles instead of scrolling."
@@ -1980,20 +1981,23 @@
     ]
   },
   "acceptance_criteria_added": [
-    "Computed font-family on body, headings, inputs, buttons, tables and charts starts with Satoshi.",
+    "Computed font-family on body, headings, inputs, buttons, tables and charts starts with the theme face: Satoshi, or Geist in the Vercel preset.",
     "Every page in the inventory passes the audit at every check width in light mode, and at 390/1440 in dark mode.",
     "No lucide icon remains on a page marked done (unless no Hugeicons equivalent exists, noted in the report).",
     "No functionality, route, permission, API call or data changes.",
-    "Every page matches the shipped reference implementation (standards-shell.md, standards-components.md) and every leftover in known_leftovers_backlog that appears on a page is fixed before that page is marked done."
+    "Every page matches the shipped reference implementation (standards-shell.md, standards-components.md) and every leftover in known_leftovers_backlog that appears on a page is fixed before that page is marked done.",
+    "Padding in tiles, gaps between tiles and page edges all measure 12px at 390, 768 and 1440."
   ],
   "standard_source": {
     "rule": "The reference implementation is the Kakoi standard. When this prompt and the shipped code disagree, the code wins.",
-    "commits": "Reference app Kakoi redesign: Kakoi shell; Satoshi type scale and global data tables; centred header search; settings cards and real logos; dialogs, dropdowns and View menu; warm glow and media upload; delivery ratio card; mobile, laptop and dark-mode pass.",
+    "commits": "Kakoi 2.1.0: dark-frame shell, one 12px spacing value, shape tokens, Vercel and Tokyo presets, searchable dropdown with a fixed Create new button, activity heatmap, log in and sign up tabs.",
     "reference_assets_in_kakoi_skill": {
       "tokens": "skills/kakoi/assets/kakoi-tokens.css (drop-in Tailwind v4 tokens)",
       "shell_standard": "skills/kakoi/references/standards-shell.md",
       "component_standard": "skills/kakoi/references/standards-components.md",
-      "checklist": "skills/kakoi/references/kakoi-rules.md"
+      "checklist": "skills/kakoi/references/kakoi-rules.md",
+      "charts": "skills/kakoi/assets/kakoi-charts.tsx (React charts, no library)",
+      "working_example": "demo/ (Next.js app built from the skill)"
     }
   },
   "implementation_standard": {
@@ -2022,7 +2026,7 @@
       "Form pages: each section is a Kakoi card with a title column; the workspace page has an identity card with the logo.",
       "Dialogs: no grey footer band, neutral close button, theme pill buttons and controls, neutral focus rings; bottom sheets on phones.",
       "Closing animations hold their last frame, so dialogs, sheets and menus never flash before unmounting.",
-      "Searchable dropdowns: the search box is one grey pill (no inner white box, no brand ring).",
+      "One searchable dropdown for one or several values: white search pill on top, Select all, the list, and a fixed Create new button in the footer.",
       "Calendar, date range picker, combobox and dropdown menus share the popover style.",
       "Rich-text editor: full pill toolbar with readable icons.",
       "Product create and edit share the media area (upload, drop, URL); images upload right after the product is created.",
@@ -2038,7 +2042,7 @@
       "Leftover teal accents, tick boxes, spinners and ad-hoc short inputs moved to the neutral theme and standard controls; raw red, green and amber replaced with theme tokens; dark-mode badge and pill text kept readable."
     ],
     "mobile": [
-      "Mobile dock with a raised New order button, hidden while the nav drawer is open; the nav drawer always opens expanded on phones; compact header; stacked page headers; class tiles and trimmed dashboard tables on phones."
+      "Mobile dock with a raised primary button, hidden while the nav drawer is open; the nav drawer always opens expanded on phones; compact top bar; stacked page headers; class tiles and trimmed dashboard tables on phones."
     ]
   },
   "known_leftovers_backlog": [
@@ -2053,8 +2057,6 @@
     "Card shell class string pasted in about 6 files instead of importing surfaceCard; its shadow doesn't use --shadow-card.",
     "transition-all still used once in components/returns/return-receive.tsx.",
     "Breakpoints defined in three places (usePhone 640px, sidebar 1024px, legibility floor 767px).",
-    "Stale comments say the account sits in the sidebar (app-header framed prop, nav-layout-dialog).",
-    "Non-framed sidebar toggle at left-[14.5rem] while the sidebar is 15.5rem wide.",
     "ECharts is still bundled but unused on the dashboard; Recharts is used in two places."
   ],
   "known_leftovers_backlog_note": "These are leftovers observed in the reference codebase; treat them as the kinds of drift to look for in any project."

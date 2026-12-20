@@ -263,7 +263,7 @@ rounded-full border border-edge bg-card/95 px-2 backdrop-blur-md shadow-dock
 **Stacked page headers** (`form-page.tsx`):
 
 ```
-sticky … flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3
+sticky … flex items-center justify-between gap-tile max-sm:flex-col max-sm:items-stretch
 bg-background/90 backdrop-blur-md
 ```
 
@@ -289,7 +289,7 @@ bg-background/90 backdrop-blur-md
 - The header adds `env(safe-area-inset-top)`.
 - The dock, main and bottom sheets add `env(safe-area-inset-bottom)`.
 
-**Dialogs on phones.** They become a bottom sheet: `max-sm:bottom-0 max-sm:rounded-b-none max-sm:p-5 max-sm:max-h-[92dvh] max-sm:slide-in-from-bottom-10` (`dialog.tsx`).
+**Dialogs on phones.** They become a bottom sheet: `max-sm:bottom-0 max-sm:rounded-b-none max-sm:max-h-[92dvh] max-sm:slide-in-from-bottom-10` (`dialog.tsx`).
 
 ---
 
