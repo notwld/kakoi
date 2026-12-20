@@ -1,0 +1,23 @@
+{
+  "name": "kakoi-modern-skills",
+  "owner": {
+    "name": "notwld",
+    "url": "https://github.com/notwld"
+  },
+  "metadata": {
+    "description": "Kakoi: modern UI skills for Claude Code.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "kakoi",
+      "source": "./",
+      "description": "Tile-based design system + responsive page-by-page audit loop (Satoshi, Kakoi tiles, cobalt pills, real logos, compact charts).",
+      "version": "2.0.0",
+      "author": { "name": "notwld" },
+      "license": "MIT",
+      "keywords": ["kakoi", "tile-grid", "design-system", "responsive", "tailwind", "satoshi"],
+      "category": "design"
+    }
+  ]
+}

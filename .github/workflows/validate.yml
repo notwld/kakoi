@@ -1,0 +1,37 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: CI only reads the repository; pull requests from forks never get write tokens or secrets.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: JSON files parse
+        run: |
+          for f in prompts/*.json skills/kakoi/references/*.json .claude-plugin/*.json; do python -m json.tool "$f" > /dev/null && echo "ok $f"; done
+      - name: Prompt copies match
+        run: cmp prompts/kakoi-prompt.json skills/kakoi/references/kakoi-prompt-v2.json
+      - name: Scripts compile
+        run: |
+          python -m py_compile skills/kakoi/scripts/pages.py
+          node --check skills/kakoi/scripts/audit.js
+      - name: Ledger finds routes in a sample app
+        run: |
+          mkdir -p /tmp/demo/src/app/dashboard /tmp/demo/src/app/'(auth)'/sign-in /tmp/demo/src/app/orders/'[id]'
+          touch /tmp/demo/src/app/page.tsx /tmp/demo/src/app/dashboard/page.tsx /tmp/demo/src/app/'(auth)'/sign-in/page.tsx /tmp/demo/src/app/orders/'[id]'/page.tsx
+          python skills/kakoi/scripts/pages.py init --root /tmp/demo
+          python skills/kakoi/scripts/pages.py status --root /tmp/demo | grep -q "0/4 done"

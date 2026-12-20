@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Kakoi logo">
+  <!-- The kanji 囲 (kakoi, enclosure), cut like a Japanese name seal: a frame 囗 around a grid 井. -->
+  <rect width="1024" height="1024" rx="232" fill="#1f4fe0"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="202" y="202" width="620" height="620" rx="96" stroke-width="68"/>
+    <path stroke-width="58" d="M308 430H716M308 584H716M594 312V712M430 312V560C430 632 398 680 340 712"/>
+  </g>
+</svg>
