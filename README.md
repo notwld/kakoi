@@ -13,7 +13,7 @@ and a responsive audit loop that visits **every page** of your app until none is
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1F4FE0?style=flat-square" /></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin%20%2B%20skill-171717?style=flat-square&logo=anthropic&logoColor=white" />
-  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-171717?style=flat-square" />
+  <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-171717?style=flat-square" />
   <img alt="Font: Satoshi" src="https://img.shields.io/badge/font-Satoshi-171717?style=flat-square" />
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-App%20Router-000000?style=flat-square&logo=nextdotjs&logoColor=white" />
@@ -23,6 +23,7 @@ and a responsive audit loop that visits **every page** of your app until none is
 <p>
   <a href="#-install">Install</a> ·
   <a href="#-gallery">Gallery</a> ·
+  <a href="#-run-the-demo">Demo</a> ·
   <a href="#-how-the-loop-works">How it works</a> ·
   <a href="#-the-design-system-at-a-glance">Design system</a> ·
   <a href="#-the-json-prompt">JSON prompt</a> ·
@@ -30,9 +31,9 @@ and a responsive audit loop that visits **every page** of your app until none is
   <a href="#-credits">Credits</a>
 </p>
 
-<img src="docs/screenshots/hero.webp" alt="Kakoi dashboard on desktop and phone" width="100%" />
+<img src="docs/screenshots/overview.webp" alt="Kakoi dashboard: dark sidebar, KPI tiles, revenue chart and donut on a paper panel" width="100%" />
 
-<sub>A fictional demo workspace rendered with the Kakoi tokens. Every name and number on this page is made up. Screenshots predate the Cobalt Paper palette (2.0.0), so their colours differ from the current tokens.</sub>
+<sub>A fictional demo workspace rendered with the Kakoi tokens. Every name and number on this page is made up. Run it yourself: see <a href="#-run-the-demo">Run the demo</a>.</sub>
 
 </div>
 
@@ -60,21 +61,21 @@ One face for text, inputs, tables, charts, dialogs and toasts. Regular for text,
 <td width="50%" valign="top">
 
 <img src="https://api.iconify.design/hugeicons/grid-view.svg?color=%231F4FE0" width="20" align="top" /> **True tile separation**<br/>
-Header, sidebar and content are separate rounded tiles on a warm paper canvas, never one flat sheet.
+Separate rounded tiles on a warm paper panel, with one 12px value for padding, gaps and margins.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-<img src="https://api.iconify.design/hugeicons/sidebar-left.svg?color=%231F4FE0" width="20" align="top" /> **Framed app shell**<br/>
-Centred search pill, white sidebar card, cobalt active pill, and a collapsible icon rail with tooltips.
+<img src="https://api.iconify.design/hugeicons/sidebar-left.svg?color=%231F4FE0" width="20" align="top" /> **Dark-frame shell**<br/>
+A dark sidebar with logo, search, a two-level menu and account, and the page as one rounded panel beside it.
 
 </td>
 <td valign="top">
 
 <img src="https://api.iconify.design/hugeicons/table-02.svg?color=%231F4FE0" width="20" align="top" /> **One universal data table**<br/>
-Pill tabs with counts, a View menu (columns, sort, export), and rows that become cards on phones.
+Pinned columns, bulk actions, filters, column picker and CSV export, and rows that become cards on phones.
 
 </td>
 </tr>
@@ -82,7 +83,7 @@ Pill tabs with counts, a View menu (columns, sort, export), and rows that become
 <td valign="top">
 
 <img src="https://api.iconify.design/hugeicons/chart-histogram.svg?color=%231F4FE0" width="20" align="top" /> **Compact Kakoi charts**<br/>
-Hatched columns, segment meters, tick gauges and a dot-matrix map, all in tiles of different shapes.
+Bars, lines, donuts, rank lists, gauges and a GitHub-style activity heatmap, with no chart library.
 
 </td>
 <td valign="top">
@@ -96,13 +97,13 @@ Bottom dock with a raised primary action, drawer navigation, bottom-sheet dialog
 <td valign="top">
 
 <img src="https://api.iconify.design/hugeicons/moon-02.svg?color=%231F4FE0" width="20" align="top" /> **Light and dark**<br/>
-Every token has a dark twin; badges and pills stay readable; the warm glow halves at night.
+Every token has a dark twin; text keeps a 4.5:1 contrast; light, dark or system is the user's choice.
 
 </td>
 <td valign="top">
 
-<img src="https://api.iconify.design/hugeicons/paint-brush-02.svg?color=%231F4FE0" width="20" align="top" /> **Warm "temperature" glow**<br/>
-A barely-there amber wash rising from the bottom of the dashboard, sidebar and chart cards.
+<img src="https://api.iconify.design/hugeicons/paint-brush-02.svg?color=%231F4FE0" width="20" align="top" /> **Three theme presets**<br/>
+Default, Vercel and Tokyo, switched by one attribute. Every token sits in one stylesheet.
 
 </td>
 </tr>
@@ -116,7 +117,7 @@ Progress lives on disk, so a long run survives breaks and new sessions. Pair it 
 <td valign="top">
 
 <img src="https://api.iconify.design/hugeicons/checkmark-badge-01.svg?color=%231F4FE0" width="20" align="top" /> **Automated audit**<br/>
-Ten checks run in the page itself and return JSON, so "done" means verified, not "looks fine to me".
+Checks run in the page itself and return JSON, so "done" means verified, not "looks fine to me".
 
 </td>
 </tr>
@@ -124,22 +125,47 @@ Ten checks run in the page itself and return JSON, so "done" means verified, not
 
 ## <img src="https://api.iconify.design/hugeicons/dashboard-square-01.svg?color=%231F4FE0" width="22" align="top" /> Gallery
 
-> All screens below are a **fictional demo workspace** built from the Kakoi tokens, Satoshi and Hugeicons. They show the theme, not any real product.
+> Every screen below is the app in [`demo/`](demo), with fictional data.
 
 ### Dashboard: light and dark
 
 <table>
 <tr>
-<td><img src="docs/screenshots/dashboard-light.webp" alt="Dashboard, light mode" /></td>
-<td><img src="docs/screenshots/dashboard-dark.webp" alt="Dashboard, dark mode" /></td>
+<td><img src="docs/screenshots/overview.webp" alt="Dashboard, light mode" /></td>
+<td><img src="docs/screenshots/overview-dark.webp" alt="Dashboard, dark mode" /></td>
 </tr>
 </table>
 
-Separate tiles for header, sidebar and canvas, a single colour for the active pill and main action, a warm glow rising from the bottom, and charts in tiles of different shapes.
+The sidebar stays dark in both modes. The page is one rounded panel, and everything on it is a tile with the same 12px inside and around it.
 
-### <img src="https://api.iconify.design/hugeicons/chart-histogram.svg?color=%231F4FE0" width="22" align="top" /> Up close: Kakoi charts
+<details>
+<summary><b>The whole page, with three charts in a row, the activity heatmap and a table</b></summary>
+<br/>
+<img src="docs/screenshots/overview-full.webp" alt="The full dashboard page" />
+</details>
 
-<img src="docs/screenshots/charts.webp" alt="Kakoi charts: hatched columns, tick gauge, segment meters, dot heatmap, progress list" />
+### <img src="https://api.iconify.design/hugeicons/paint-brush-02.svg?color=%231F4FE0" width="22" align="top" /> Themes
+
+<table>
+<tr>
+<td><img src="docs/screenshots/theme-vercel.webp" alt="Vercel preset, light" /></td>
+<td><img src="docs/screenshots/theme-vercel-dark.webp" alt="Vercel preset, dark" /></td>
+</tr>
+</table>
+<table>
+<tr>
+<td><img src="docs/screenshots/theme-tokyo.webp" alt="Tokyo preset, light" /></td>
+<td><img src="docs/screenshots/theme-tokyo-dark.webp" alt="Tokyo preset, dark" /></td>
+</tr>
+</table>
+
+Vercel is black and white with Geist and tighter corners. Tokyo uses the Tokyo Night colours. People choose the preset and the colour mode in one dialog:
+
+<img src="docs/screenshots/appearance.webp" alt="Appearance dialog with colour mode and theme preset" />
+
+### <img src="https://api.iconify.design/hugeicons/chart-histogram.svg?color=%231F4FE0" width="22" align="top" /> Charts
+
+<img src="docs/screenshots/charts.webp" alt="Bars, gauge, grouped bars, line, donut, rank list, status, heatmap and small marks" />
 
 <details>
 <summary><b>Same charts in dark mode</b></summary>
@@ -147,72 +173,61 @@ Separate tiles for header, sidebar and canvas, a single colour for the active pi
 <img src="docs/screenshots/charts-dark.webp" alt="Kakoi charts in dark mode" />
 </details>
 
-<table>
-<tr>
-<td width="25%" valign="top"><b>Hatched columns</b><br/><sub>Solid actuals over a hatched target, one highlighted best day, a dashed average with its own label.</sub></td>
-<td width="25%" valign="top"><b>Tick gauge</b><br/><sub>An inverted tile, 40 ticks, a goal marker and two stat chips. No donut, no 3D.</sub></td>
-<td width="25%" valign="top"><b>Segment meters</b><br/><sub>A stacked strip for the total, then one dotted meter per row in the chart palette.</sub></td>
-<td width="25%" valign="top"><b>Dot heatmap</b><br/><sub>Round cells in one hue with opacity steps, plus three summary chips.</sub></td>
-</tr>
-</table>
+All of them come from one file, [`kakoi-charts.tsx`](skills/kakoi/assets/kakoi-charts.tsx), which needs only React.
 
-### <img src="https://api.iconify.design/hugeicons/paint-board.svg?color=%231F4FE0" width="22" align="top" /> Any brand colour: chart schemes
+### <img src="https://api.iconify.design/hugeicons/table-02.svg?color=%231F4FE0" width="22" align="top" /> Data table
 
-The same chart code with only `--primary` and the chart tokens swapped. Light and dark.
+<img src="docs/screenshots/data-table.webp" alt="Invoices table with tabs, filters, View menu and status chips" />
 
-<table>
-<tr><td><img src="docs/screenshots/schemes/charts-ember.webp" alt="Charts in an orange scheme" /></td><td><img src="docs/screenshots/schemes/charts-iris.webp" alt="Charts in an indigo scheme" /></td></tr>
-<tr><td><img src="docs/screenshots/schemes/charts-lagoon.webp" alt="Charts in a teal scheme" /></td><td><img src="docs/screenshots/schemes/charts-grove.webp" alt="Charts in a green scheme" /></td></tr>
-<tr><td><img src="docs/screenshots/schemes/charts-ember-dark.webp" alt="Orange scheme, dark mode" /></td><td><img src="docs/screenshots/schemes/charts-iris-dark.webp" alt="Indigo scheme, dark mode" /></td></tr>
-</table>
-
-<table>
-<tr><td><img src="docs/screenshots/schemes/bars-rosewood.webp" alt="Bar chart, rose scheme" /></td><td><img src="docs/screenshots/schemes/bars-lagoon-dark.webp" alt="Bar chart, teal scheme, dark" /></td><td><img src="docs/screenshots/schemes/bars-grove-dark.webp" alt="Bar chart, green scheme, dark" /></td></tr>
-</table>
-
-### <img src="https://api.iconify.design/hugeicons/analytics-up.svg?color=%231F4FE0" width="22" align="top" /> KPI tiles
-
-<img src="docs/screenshots/kpis.webp" alt="KPI tiles with icon chips and delta pills" />
-
-Round tinted icon chips, a large Medium-weight number, and a green or orange delta pill.
+Tabs with counts, filter pills, sorting, a column picker, bulk actions and CSV export. The header and the first and last columns stay in place while the table scrolls.
 
 ### <img src="https://api.iconify.design/hugeicons/puzzle.svg?color=%231F4FE0" width="22" align="top" /> Components
 
-<table>
-<tr>
-<td><img src="docs/screenshots/components.webp" alt="Buttons, chips, tabs, form fields, menu, toast and dialog in light mode" /></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/components-dark.webp" alt="The same components in dark mode" /></td>
-</tr>
-</table>
+<img src="docs/screenshots/components.webp" alt="Buttons, chips, tabs, fields, menus and dialogs in light mode" />
 
-Cobalt pill for the main action, outline and ghost for the rest, tinted status chips, segmented tabs, 16px inputs with a 16.8px radius, a 20px menu, a toast and a confirm dialog.
+<details>
+<summary><b>Same components in dark mode</b></summary>
+<br/>
+<img src="docs/screenshots/components-dark.webp" alt="The same components in dark mode" />
+</details>
 
-### <img src="https://api.iconify.design/hugeicons/star.svg?color=%231F4FE0" width="22" align="top" /> Icons
+One dropdown covers single and multiple choice, with search, Select all and a Create new button that stays at the bottom:
 
-<img src="docs/screenshots/icons.webp" alt="Hugeicons stroke set in soft tinted chips" />
+<img src="docs/screenshots/dropdown.webp" alt="Dropdown with several values ticked and a fixed Create new button" />
 
-One stroke weight from [Hugeicons](https://hugeicons.com) everywhere, set in soft tinted chips.
+### <img src="https://api.iconify.design/hugeicons/login-03.svg?color=%231F4FE0" width="22" align="top" /> Log in and sign up
 
-### <img src="https://api.iconify.design/hugeicons/table-02.svg?color=%231F4FE0" width="22" align="top" /> Universal data table
+<img src="docs/screenshots/sign-up.webp" alt="Sign up form beside the Kakoi logo drawn in small characters" />
 
-<img src="docs/screenshots/data-table.webp" alt="Data table with pill tabs, search, filters and View menu" />
-
-Pill tabs with counts, a search pill, one Filters pill, one View menu, uppercase headers, soft dividers, status chips and pill pagination.
+The logo is drawn in small characters that shimmer and scatter around the pointer.
 
 ### <img src="https://api.iconify.design/hugeicons/smart-phone-01.svg?color=%231F4FE0" width="22" align="top" /> Phones and tablets
 
-<img src="docs/screenshots/mobile-trio.webp" alt="Phone screens: list as cards, navigation drawer, dark dashboard" />
-
 <table>
 <tr>
-<td width="34%"><img src="docs/screenshots/mobile-dashboard.webp" alt="Phone dashboard" /></td>
-<td><img src="docs/screenshots/tablet-dashboard.webp" alt="Tablet dashboard" /></td>
+<td><img src="docs/screenshots/phone-overview.webp" alt="Phone dashboard" /></td>
+<td><img src="docs/screenshots/phone-list.webp" alt="Phone list with rows as cards" /></td>
+<td><img src="docs/screenshots/phone-menu.webp" alt="Phone navigation drawer" /></td>
+<td><img src="docs/screenshots/phone-dark.webp" alt="Charts on a phone, Tokyo dark" /></td>
 </tr>
 </table>
 
+<img src="docs/screenshots/tablet.webp" alt="Tablet dashboard" />
+
 Table rows become cards, the sidebar becomes a drawer, and a floating dock keeps the main action one tap away.
+
+## <img src="https://api.iconify.design/hugeicons/play.svg?color=%231F4FE0" width="22" align="top" /> Run the demo
+
+You need Node.js 20.9 or newer and [pnpm](https://pnpm.io).
+
+```bash
+git clone https://github.com/notwld/kakoi.git
+cd kakoi/demo
+pnpm install
+pnpm dev
+```
+
+The demo copies its tokens and charts from `skills/kakoi/assets/`, so saving a change there updates the running app.
 
 ## <img src="https://api.iconify.design/hugeicons/package-02.svg?color=%231F4FE0" width="22" align="top" /> Install
 
@@ -365,7 +380,7 @@ flowchart LR
 
 | Check | Why |
 |---|---|
-| `font-not-satoshi`, `satoshi-not-loaded` | Satoshi is part of the theme; one stray face breaks it |
+| `font-not-satoshi`, `satoshi-not-loaded` | The theme has one typeface (`--font-ui`); one stray face breaks it |
 | `page-horizontal-scroll`, `element-past-viewport` | No sideways page scroll at any width |
 | `text-under-12px` / `text-under-13px` | Legibility floor on desktop and on phones and touch screens |
 | `input-under-16px-on-phone` | Smaller inputs make iOS Safari zoom on focus |
@@ -393,11 +408,16 @@ flowchart LR
 
 | Element | Radius |
 |---|---|
-| Main canvas panel | 28px (sm) · 32px (lg) |
-| Cards, tiles, sidebar card, dialogs | 28px · KPI cards 24px on phones |
-| Dropdowns, popovers, flyouts | 20px |
+| Page panel | 28px (sm) · 32px (lg, `rounded-frame`) |
+| Cards, tiles, dialogs | 28px (`rounded-tile`) · 24px on phones |
+| Dropdowns, popovers, flyouts | 20px (`rounded-popup`) |
+| Rows and cards inside a tile | about 18px (`rounded-inner`) |
 | Inputs, menu items | `rounded-xl` (about 17px) |
-| Buttons, nav items, chips, search | pill |
+| Buttons, tabs, chips, search | pill |
+
+**Spacing**: one value, `--space` (12px), for padding in tiles, gaps between tiles, page edges and margins (`p-tile`, `gap-tile`, `mt-tile`).
+
+**Presets**: `data-theme="vercel"` or `data-theme="tokyo"` on `<html>`, with `.dark` for the colour mode. No attribute is Default.
 
 **Type** (Satoshi, `tabular-nums` for every figure)
 
@@ -414,9 +434,9 @@ flowchart LR
 
 | Width | Behaviour |
 |---|---|
-| < 640 | Phone header, stacked page headers, bottom-sheet dialogs |
+| < 640 | Phone top bar, stacked page headers, bottom-sheet dialogs |
 | < 768 or touch | 16px inputs, 13–14px small text, 44px targets |
-| < 1024 | Sidebar becomes a drawer, floating dock appears |
+| < 1024 | Top bar, floating dock, and the sidebar as a drawer |
 | 1024–1499 | Dashboard scales down to fit small laptops |
 | ≥ 2200 | Dashboard scales up for very wide monitors |
 
@@ -424,7 +444,7 @@ Everything above ships as one drop-in file: [`skills/kakoi/assets/kakoi-tokens.c
 
 ## <img src="https://api.iconify.design/hugeicons/file-01.svg?color=%231F4FE0" width="22" align="top" /> The JSON prompt
 
-[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.2) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
+[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.3) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
 
 - `typography_system`, `color_system`, `border_radius_system`, `elevation_system`, `layout_system`
 - `application_shell`, `data_tables`, `forms_and_workflows`, `overlays_and_feedback`, `data_visualization`
@@ -446,13 +466,16 @@ kakoi/
 │   ├── SKILL.md                 # the skill: standards + the page loop
 │   ├── references/
 │   │   ├── kakoi-rules.md       # one-page checklist
-│   │   ├── standards-shell.md   # type, colour, shell, breakpoints, motion, dark mode
+│   │   ├── standards-shell.md   # type, colour, spacing, shell, presets, breakpoints
 │   │   ├── standards-components.md  # every component recipe with class strings
 │   │   └── kakoi-prompt-v2.json # the full spec
 │   ├── scripts/
 │   │   ├── pages.py             # route discovery + progress ledger
 │   │   └── audit.js             # in-browser audit, returns JSON
-│   └── assets/kakoi-tokens.css  # drop-in Tailwind v4 tokens
+│   └── assets/
+│       ├── kakoi-tokens.css     # drop-in Tailwind v4 tokens and presets
+│       └── kakoi-charts.tsx     # charts for React, no library
+├── demo/                        # Next.js app built with the skill
 ├── prompts/kakoi-prompt.json    # the JSON prompt for any AI tool
 └── docs/screenshots/            # gallery
 ```
@@ -461,7 +484,8 @@ kakoi/
 
 - [ ] More stacks: Vite + React Router, Remix, Nuxt, SvelteKit
 - [ ] A shadcn registry so components install with one command
-- [ ] Optional accent presets (graphite, ocean, violet, sunset)
+- [x] Theme presets (Vercel, Tokyo)
+- [ ] More presets
 - [ ] Visual regression snapshots per page in the ledger
 - [ ] Eval suite for the skill (`claude plugin eval`)
 
@@ -477,15 +501,18 @@ Kakoi stands on the work of these people and projects. Thank you.
 
 | What | By | Licence | Used for |
 |---|---|---|---|
-| [Satoshi](https://www.fontshare.com/fonts/satoshi) | Indian Type Foundry, via Fontshare | [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl) | The only typeface. Loaded from Fontshare, not bundled here. |
+| [Satoshi](https://www.fontshare.com/fonts/satoshi) | Indian Type Foundry, via Fontshare | [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl) | The default typeface. Loaded from Fontshare, not bundled here. |
 | [Hugeicons](https://hugeicons.com) (free set) | Hugeicons | MIT ([`@hugeicons/core-free-icons`](https://www.npmjs.com/package/@hugeicons/core-free-icons)) | Icons in the theme, the screenshots and this README. |
 | [Iconify](https://iconify.design) | Vjacheslav Trushkin and contributors | MIT | Serves the Hugeicons shown in this README. |
 | [Tailwind CSS](https://tailwindcss.com) | Tailwind Labs | MIT | `kakoi-tokens.css` is written for Tailwind v4. |
 | [shadcn/ui](https://ui.shadcn.com) | shadcn | MIT | Component structure the recipes build on. |
 | [Base UI](https://base-ui.com) | MUI | MIT | Headless primitives under the shadcn components. |
-| [Next.js](https://nextjs.org) | Vercel | MIT | The page loop's route discovery targets the App Router. |
-| [Playwright](https://playwright.dev) | Microsoft | Apache-2.0 | Rendering the screenshots. |
-| [ImageMagick](https://imagemagick.org) and [libwebp](https://developers.google.com/speed/webp) | ImageMagick Studio; Google | ImageMagick License; BSD-3-Clause | Composing and compressing the gallery images. |
+| [Next.js](https://nextjs.org) | Vercel | MIT | The demo app; the page loop's route discovery targets the App Router. |
+| [tweakcn](https://tweakcn.com) | tweakcn contributors | Apache-2.0 | Colours of the Vercel preset. |
+| [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) | enkia and contributors | MIT | Colours of the Tokyo preset. |
+| [Geist](https://vercel.com/font) | Vercel | SIL OFL 1.1 | Typeface of the Vercel preset, loaded by the demo. |
+| [EvilCharts](https://github.com/legions-developer/evilcharts) | EvilCharts contributors | MIT | A visual reference for the charts. No code is used. |
+| [Puppeteer](https://pptr.dev) | Google | Apache-2.0 | Taking the screenshots. |
 | [Shields.io](https://shields.io) | Shields.io contributors | CC0 | Badges at the top. |
 | [Claude Code](https://claude.com/claude-code) | Anthropic | Anthropic terms | The plugin and skill format Kakoi ships in. |
 

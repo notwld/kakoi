@@ -1,6 +1,6 @@
 # Kakoi standard: tokens, type, shell, mobile, motion, dark mode
 
-This is the shipped Kakoi redesign of the reference app, written down as rules. Layout, type and motion values come from the code; the colours are the Cobalt Paper palette that replaced the reference app's teal and grey in 2.0.0. Paths are relative to `frontend/`. The portable token file is `../assets/kakoi-tokens.css`.
+This is the shipped Kakoi redesign of the reference app, written down as rules. Layout, type and motion values come from the code; the colours are the Cobalt Paper palette that replaced the reference app's teal and grey in 2.0.0. **The shell in §4.1 to §4.3, the spacing, the presets (§7.1) and the sign-in page (§4.7) are the 2.1.0 design**; their working code is the demo app, https://github.com/notwld/kakoi/tree/main/demo (paths starting with `demo/`). Other paths are relative to `frontend/` of the reference app. The portable token file is `../assets/kakoi-tokens.css`.
 
 When this file and `kakoi-rules.md` disagree, **this file reflects the code**. See "Known gaps" at the end.
 
@@ -12,14 +12,10 @@ When this file and `kakoi-rules.md` disagree, **this file reflects the code**. S
 - **Text.** Text is `--foreground #16181d` (dark `#f5f4f0`); secondary text is `--muted-foreground #5a5c63` (dark `#b9bac2`).
 - **Inverted (ink).** `--inverted #16181d` with white text in light mode, flipping to `#f5f4f0` with `#16181d` in dark mode.
 - **Brand.** Cobalt (`--primary #1f4fe0` with white text, dark `#86a5ff` with `#0a1433` text) is the action colour, and also `--ring` and `--chart-1`.
-- **Shadows.** Light: `--shadow-card 0 1px 2px rgba(0,0,0,.04)`. Dark: `none`.
-- **Spacing:**
-  - `--page-pad: clamp(.75rem, 2.5vw, 1.25rem)`
-  - `--page-gap: clamp(.75rem, 2vw, 1rem)`
-  - `--card-pad: clamp(1rem, 2.5vw, 1.25rem)`
-  - `--touch-min: 2.75rem`
-
-Source: `src/app/globals.css` (product blocks around lines 277 and 349, base tokens around 146-158).
+- **Shadows.** `shadow-tile` (tiles), `shadow-dropdown` (menus), `shadow-modal` (dialogs), `shadow-dock`, `shadow-pinned` (sticky columns). Each is a token; tiles and cards lose theirs in dark mode.
+- **Spacing: one value.** `--space: 0.75rem` (12px, the same as `p-3`) is the padding inside a tile, the gap between tiles, the page edge and the margin between blocks. `--page-pad`, `--page-gap`, `--card-pad` and `--field-gap` all point to it. Use `p-tile`, `gap-tile`, `mt-tile`. Never mix in `p-4`, `p-5` or `gap-6` for layout; small gaps inside a control (icon to label) stay free. `--touch-min` is 2.75rem.
+- **Shape tokens.** `rounded-tile` 28px, `rounded-tile-sm` 24px, `rounded-popup` 20px, `rounded-inner` about 18px, `rounded-frame` 32px. `border-edge` is the tile hairline and `bg-scrim` the layer behind dialogs and the drawer. Presets change these, so never write the raw value (`rounded-[1.75rem]`, `border-black/[0.04]`) in a component.
+- **Tokens live in one file.** Every colour, radius, shadow, space and theme font is in the global stylesheet. Components hold token names only, SVG and canvas drawings included.
 
 ---
 
@@ -72,11 +68,10 @@ Light weights (`font-thin`, `font-extralight`, `font-light`) are forced back to 
 | KPI label | `text-[13px] sm:text-[0.95rem] leading-snug font-medium` (2-line clamp on phones, truncate from sm) | `src/components/dashboard/metric-strip.tsx` |
 | KPI value | `text-[1.15rem] min-[400px]:text-[1.3rem] sm:text-[1.85rem] leading-none font-medium tracking-[-0.04em] tabular-nums` | same |
 | Table header | `text-[11px] font-semibold tracking-[0.05em] uppercase text-muted-foreground` (the floor renders it at 12/13px) | `src/components/data-table/data-table.tsx` |
-| Sidebar section heading | `text-[11px] font-medium tracking-[0.14em] uppercase text-sidebar-foreground/60` | `src/components/app/app-sidebar.tsx` |
-| Nav item | `h-11 rounded-full px-4 text-ui leading-5 tracking-[-0.006em] font-medium` | same |
-| Nav child | `h-9 px-2.5 text-label` | same |
+| Sidebar section title | 15px, weight 500, sentence case, 36px row, 72% foreground (full when open) | `demo/src/components/branched-menu.css` |
+| Sidebar row | 15px, 32px row (44px in the phone drawer), 72% foreground; current row `--primary`, weight 500 | same |
 | Badge | `min-h-6 rounded-full px-2.5 py-0.5 text-caption font-semibold` | `src/components/ui/badge.tsx` |
-| Header search text | `text-[0.95rem]`, placeholder `text-muted-foreground/80` | `app-header.tsx` |
+| Search pill text (sidebar, phone top bar) | `text-[0.95rem]`, placeholder `text-muted-foreground/80` | `app-header.tsx` |
 | Description / secondary | `text-sm text-muted-foreground` | `src/components/forms/form-page.tsx` |
 
 **Numbers.** Every figure uses `tabular-nums` (or `.font-tabular`). Never set `font-family` in a component.
@@ -99,122 +94,64 @@ Light weights (`font-thin`, `font-extralight`, `font-light`) are forced back to 
   - Use the tokens only: `success`, `warning`, `danger`, `info`, each with a `*-foreground` for text on a tint. Example: `bg-success/10 text-success-foreground`.
   - Commit `6563d44d` replaced raw red, green and amber with these tokens.
   - KPI delta chips are solid: `bg-chart-10` when better, `bg-chart-4` when worse, `bg-inverted` when neutral, all with `text-white dark:text-black` (`metric-strip.tsx`).
-- **Soft controls take their fill from where they sit** (`globals.css` around line 1225):
-  - `--control` is `var(--card)` (white) directly on `.kakoi-canvas`.
-  - Inside anything `bg-card`, `bg-surface`, `bg-popover`, `[role=dialog]` or `[data-slot=card]`, it becomes `color-mix(foreground 6%, card)` (grey).
-  - Always pair the fill with the hairline `border-(--control-edge)`.
-  - Recipe: `border border-(--control-edge) bg-control hover:bg-control-hover`. The outline and secondary buttons use exactly this (`src/components/ui/button.tsx`).
+- **Soft controls are white with a visible edge, everywhere.** `--control` is `var(--card)` and `--control-edge` is `var(--border-strong)`, on the canvas and inside tiles. Recipe: `border border-(--control-edge) bg-control hover:bg-control-hover`. A grey fill read as disabled and was rejected.
+  - `--control` is worked out on `body`, so a subtree with its own `.dark` class (the sidebar) must set it again. The token file does this for `.kakoi-rail.dark`.
 - **Charts.** Use `chart-1` to `chart-10` only. `chart-3` (`#b91c1c`) is deliberately deeper than `--danger`, so it stays distinct from the green `chart-5` for colour-blind users.
 
 ---
 
-## 4. Application shell (framed layout, the default)
+## 4. Application shell (dark frame, the default)
 
-`useNavLayout` defaults to `"framed"` (`src/hooks/use-nav-layout.ts`). The shell lives in `src/components/app/app-shell.tsx`.
+A dark frame holds the sidebar; the page is one rounded panel set into it. There is no top bar on desktop: logo, search, pages and account all live in the sidebar. Working code: `demo/src/components/shell.tsx` and `branched-menu.tsx`.
 
 ### 4.1 Structure
 
 ```
-<div fixed inset-0 h-dvh bg-card>                      ← white frame
-  <header full width>                                  ← brand · search pill · actions
-  <div class="kakoi-canvas … bg-background">           ← one rounded grey panel
-    <aside sidebar card/>  <main page/>
-  </div>
+<div class="app-frame fixed inset-0 flex h-dvh flex-col bg-card lg:flex-row">   ← dark frame from lg
+  <header class="lg:hidden">                          ← phones and tablets only
+  <aside class="dark kakoi-rail hidden lg:flex …">    ← logo · search · pages · account
+  <div class="kakoi-canvas …"><main class="app-main …"/></div>   ← the page panel
+  <nav dock class="lg:hidden">
 </div>
 ```
 
-**Canvas classes:**
+**Page panel:**
 
 ```
 kakoi-canvas flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background
-sm:mx-2 sm:mb-2 sm:rounded-[1.75rem] sm:ring-1 sm:ring-border/50
-lg:mx-3 lg:mb-3 lg:rounded-[2rem]
+sm:mx-tile sm:mb-tile sm:rounded-tile sm:ring-1 sm:ring-border/50
+lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame
 ```
 
-| Width | Canvas |
+| Width | Panel |
 |---|---|
 | Phone | Edge to edge, square corners |
-| sm (640) and up | 8px inset, 28px radius |
-| lg (1024) and up | 12px inset, 32px radius |
+| sm (640) and up | 12px inset, 28px radius |
+| lg (1024) and up | 4px inside the dark frame, flush to the sidebar, 32px radius |
 
-**Main:**
+**Main:** `app-main flex min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`
 
-```
-px-[var(--page-pad)] pt-[var(--page-pad-top)] overflow-y-auto overscroll-y-contain
-pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]
-max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]
-lg:pl-4            (framed)
-```
+**Tile** (every card and KPI): `min-w-0 rounded-tile border border-edge bg-card p-tile shadow-tile max-sm:rounded-tile-sm`. Define it once as a `Tile` component.
 
-**Tile recipe** (cards, sidebar, KPI):
+### 4.2 Top bar (below lg only)
 
-```
-rounded-[1.75rem] border border-black/[0.04] bg-card
-shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.06)]
-dark:border-white/[0.06]
-```
+- `sticky top-0 z-40 h-[calc(4rem+env(safe-area-inset-top))] px-tile`: menu button, brand, search, Appearance, avatar.
+- From sm the search is a centred pill, `sm:max-w-[40rem] sm:flex-1`. On phones it is an icon that opens the pill over the bar (`absolute inset-x-3 top-2.5 z-30`).
+- `/` and Cmd/Ctrl+K focus the search: the sidebar's on desktop, the top bar's below lg.
+- Icon buttons are outlined circles: `size-10 max-lg:size-11 rounded-full border border-border/80 bg-card hover:border-border-strong hover:bg-muted/60`, icon 20px stroke 2, each with a tooltip.
 
-This is `surfaceCard` in `src/lib/ui/surface.ts` and `card` in `src/components/dashboard/analytics-skeleton.tsx`.
-- KPI cards drop to `max-sm:rounded-[1.5rem]` with `p-4 sm:p-5`.
-- Dashboard panels use `p-5`.
+### 4.3 Sidebar (from lg)
 
-### 4.2 Header (`src/components/app/app-header.tsx`)
-
-- **Bar.** The height is `chromeBar` (`h-[calc(4rem+env(safe-area-inset-top))]`, `src/lib/ui/surface.ts`).
-  - Framed adds `border-b-0 bg-transparent lg:h-[4.5rem] lg:gap-3 lg:px-5`, so the header sits on the white frame with no rule.
-  - It is `sticky top-0 z-40`, above sticky table headers.
-- **Brand.** The `<Wordmark stacked/>` link is hidden below lg. In framed it is `h-12 w-[14.25rem] rounded-full`, so it sits over the sidebar column and the search lines up with the content.
-- **Search pill (`chromeField`):**
-
-  ```
-  flex h-11 lg:h-12 items-center rounded-full border border-(--control-edge) bg-control
-  focus-within:border-ring focus-within:bg-card focus-within:ring-[3px] focus-within:ring-ring/20
-  ```
-
-  - Framed: `lg:mx-auto lg:w-full lg:max-w-[40rem] lg:flex-1`, a wide pill centred between the brand and the actions.
-  - A search icon (20px) sits on the left, with `ml-4`.
-  - The placeholder is **"Start searching here…"**, unless the page registers its own placeholder or a scope is picked ("Search {scope}…").
-  - The **search-scope menu** sits behind a `FilterHorizontalIcon` button at the right end (`mr-1.5 size-9 rounded-full`). It opens on hover or click, closes after a 120ms delay, and appears as a `rounded-2xl` listbox under the pill.
-  - `/` or Cmd/Ctrl+K focuses the search.
-  - Non-framed layouts: `sm:w-72`, growing to `28rem` while in use (`transition-[width,max-width] duration-150 ease-out`).
-- **Header icon buttons.** Outlined circles: `size-10 rounded-full border border-border/80 bg-card text-foreground hover:border-border-strong hover:bg-muted/60`. The Hugeicons glyph is 20px with stroke 2, and every button has an app `Tooltip` with its label. The notification bell (`src/components/app/notification-menu.tsx`) uses the same recipe, with a `bg-destructive` count badge and `ring-2 ring-card`.
-- **Avatar** (`src/components/app/account-menu.tsx`, `layout="rich"`):
-  - A ringed avatar: `size-10 ring-2 ring-(--chart-10) ring-offset-2 ring-offset-card`, plus a green status dot.
-  - Next to it, name (`text-sm font-medium`) and role (`text-xs text-muted-foreground`), both `max-w-[10rem] truncate`, and a chevron. The name, role and chevron show from lg only.
-  - In framed it is split from the icons by `lg:ml-2 lg:border-l lg:border-border lg:pl-3`.
-
-### 4.3 Sidebar (`src/components/app/app-sidebar.tsx`)
-
-- **Card.** The framed desktop sidebar is its own white tile on the canvas:
-
-  ```
-  lg:my-3 lg:ml-3 lg:h-auto lg:rounded-[1.75rem] lg:border lg:border-black/[0.04] lg:bg-card
-  lg:shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.06)] dark:lg:border-white/[0.06]
-  ```
-
-  - Width: `w-[min(16.25rem,88vw)]` expanded, `w-[76px]` collapsed.
-  - The width animates with `transition-[width,transform] duration-150 ease-out`.
-  - It carries `#app-sidebar` (the warm rail wash).
-- **No top dead space.** On desktop the brand is in the header, so the nav starts straight away (`px-3 py-4 space-y-5`). The workspace block (logo tile `size-11 rounded-full bg-white ring-1 ring-sidebar-border` with the `<Wordmark compact/>`, workspace name `text-[0.95rem] font-semibold` and store name `text-xs`) is `lg:hidden`, so it shows only in the phone drawer.
-- **Section headings.** Uppercase headings (recipe in §2) sit in a `min-h-9` row. Sections after the first are split by `border-t border-sidebar-border/80 pt-4`.
-- **Collapse toggle.** Preferred (EMS restyle, 1.3): the **first row at the top** of the sidebar tile with a hairline `border-b` below it, a full-width nav-style row (`h-10 rounded-full px-3.5 text-md font-medium`, icon 18px, label "Collapse sidebar", icon only in the rail with a right-side tooltip). Never in the header. Older layout: it sits on the **first heading row** (`SidebarToggle`: `size-8 rounded-full text-sidebar-foreground/60`, « or » glyph at 18px, `hidden lg:flex`). When collapsed it heads the rail in its own `pt-3` row.
-- **Active item.** The brand pill (`pillActive`):
-
-  ```
-  rounded-full bg-sidebar-primary bg-[linear-gradient(180deg,rgb(255_255_255/0.14),transparent_60%)]
-  font-semibold text-sidebar-primary-foreground
-  shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgb(255_255_255/0.12)]
-  ```
-
-  - Idle items: `font-medium text-sidebar-foreground hover:bg-sidebar-accent`. Icons are Hugeicons at 18px, stroke 1.8.
-  - A group with children shows a chevron that rotates 90°. The group opens with `grid-rows-[0fr]→[1fr]` over 200ms.
-  - Children hang off a drawn branch tree. The active branch is traced with `stroke-dashoffset` over 400ms (`motion-reduce:transition-none`).
-- **Collapsed rail:**
-  - Every item is `mx-auto size-12 justify-center rounded-full px-0`, with the icon at `size-[22px]`.
-  - Sections are split by a centred `w-8 border-t`. There are no corner markers.
-  - Plain links show the app `Tooltip` (`side="right" sideOffset={10}`), not a native `title`.
-  - Groups open a portalled flyout (`rounded-[1.25rem] bg-popover p-2 shadow-[var(--shadow-dropdown)] min-w-[220px]`).
-- **Menus stay on screen.** The flyout's top is clamped to `max(12, min(top, innerHeight - 12 - height))`. It gets `max-height: calc(100dvh - 24px)` and scrolls if it is taller.
+- **Always dark, flat, no glow.** The `aside` carries its own `dark` class, so it uses the dark tokens in both modes. It has no card, border, shadow or gradient of its own and sits straight on `--frame`. Width `w-[16.25rem]`, collapsed `w-[76px]`, `transition-[width] duration-150`.
+- **Top:** logo (36px) with product name and one line under it, and the collapse button on the right (`size-10 rounded-full`). Below it the search pill (`h-10`).
+- **Bottom:** avatar, name and role, and the palette button that opens **Appearance** (§7.1), above a `border-sidebar-border` line.
+- **Pages: a two-level menu with branch lines.**
+  - Sections ("Workspace", "Design system") are 36px title rows that fold. Only the section and group around the current page start open; arriving on a page inside a closed one opens it. Rows do not close each other.
+  - Rows are 32px with a 16px icon and 15px text, and no counts or badges. A row that holds pages gets a chevron and opens a second level. Two levels are the limit.
+  - Thin lines (1.5px, `--border-strong`) run from the section title to each row, with an 8px curve. The line to the current page draws itself in `--primary` over 400ms. There is **no** long vertical line beside the whole menu.
+  - Current row: `--primary` text on a 14% tint of it, 8px radius, `aria-current="page"`. Hover is a 5.5% tint.
+  - Folding animates `grid-template-rows` 0fr → 1fr over 300ms. A closed group is `inert`. Reduced motion turns off the drawing and folding.
+- **Collapsed rail:** icons only, `size-12 rounded-full`, icon 22px stroke 2, current page a solid `bg-sidebar-primary` circle, names in tooltips on the right. Second-level pages are listed flat.
 
 ---
 
@@ -222,7 +159,7 @@ This is `surfaceCard` in `src/lib/ui/surface.ts` and `card` in `src/components/d
 
 - **One trail per page.** The shell's breadcrumb row is the only one on tablet and desktop. A page must not print its own "project › list" crumb under it. If the page needs the location on phones (where the shell row is hidden), render it with `md:hidden` (or `md:invisible` when it also holds actions).
 - **Complete:** Home icon › every ancestor › current page. Put intermediate levels (project, list, parent) into the trail itself instead of inventing a second one.
-- **Look: one white pill track** (`rounded-full border-black/[0.06] bg-card p-0.5 shadow-xs`, `text-sm font-medium`):
+- **Look: one white pill track** (`rounded-full border-edge bg-card p-0.5 shadow-xs`, `text-sm font-medium`):
   - Home is a round icon button (`size-7 rounded-full`, icon 15px stroke 2, `hover:bg-accent hover:text-primary`), with a tooltip and `aria-label`;
   - ancestors are quiet pill links (`h-7 rounded-full px-2.5 text-foreground/65 hover:bg-muted`);
   - separators are 12px chevrons (stroke 2) at 30% foreground; chevrons read as direction better than slashes or arrows;
@@ -235,7 +172,7 @@ This is `surfaceCard` in `src/lib/ui/surface.ts` and `card` in `src/components/d
 A record page (task, deal, employee, invoice) is the page users stare at longest. It must say *what it is*, *what state it is in* and *what to do next* at a glance.
 
 - **Everything sits on white tiles, never directly on the paper canvas.** Typical stack, `gap-[var(--page-gap)]` between tiles:
-  1. **Hero tile** (`rounded-[1.75rem] border-black/[0.04] bg-card shadow-tile px-5 pt-4 pb-5`): title (`text-[1.6rem] font-bold`), a row of **coloured** state pills (status, priority, due), the primary action(s) (timer, approve, send). This is the first thing the eye lands on.
+  1. **Hero tile** (the tile recipe, `p-tile`): title (`text-[1.6rem] font-bold`), a row of **coloured** state pills (status, priority, due), the primary action(s) (timer, approve, send). This is the first thing the eye lands on.
   2. **Details tile** with a visible `Details` heading (`text-[1.05rem] font-bold`), label/value grid, rows `rounded-xl hover:bg-muted/60`.
   3. **Content tile(s)**: description, line items, notes, each with its own heading.
   4. **Tabs tile** for subtasks / files / history: pill tabs, active `bg-accent font-bold text-accent-foreground`.
@@ -258,7 +195,7 @@ Calendars, boards (kanban), schedules, chat, maps and editors are *workspaces*: 
 
 ```css
 @media (min-width: 1024px) {
-  .app-main > :last-child:not([data-natural]):is([class*="shadow-tile"], [class*="rounded-[1.75rem]"]) { flex-grow: 1; }
+  .app-main > :last-child:not([data-natural]):is([class*="shadow-tile"], [class*="rounded-tile"]) { flex-grow: 1; }
   .app-main > :last-child:not([data-natural]):is(div, section, form):not([class*="grid"]):not([class*="flex-row"])
     :has(> :last-child[class*="shadow-tile"]) { flex-grow: 1; display: flex; flex-direction: column; }
   /* …and that wrapper's last tile grows too */
@@ -267,11 +204,18 @@ Calendars, boards (kanban), schedules, chat, maps and editors are *workspaces*: 
 
   Detail pages with a side panel: the main column gets `lg:min-h-full` and its last tile `lg:flex-1`, so both columns end at the same line. `audit.js` reports `page-not-filling-viewport` when content stops more than 120px above the canvas bottom.
 
-### 4.7 Auth pages (sign in, sign up, reset, invite)
+### 4.7 Auth pages (log in, sign up, reset, invite)
 
-- **Split layout.** `min-h-dvh bg-card p-2 sm:p-3`, grid `lg:grid-cols-[0.94fr_1.06fr] gap-3`. No paper canvas and no card floating on one.
-- **Form side:** one bordered tile (`rounded-[1.75rem] border border-black/[0.08]`, no shadow). Top row: logo + product name on the left, a **Back** pill (`rounded-full border`, back icon) to the public site on the right. The form sits in a `max-w-[24rem]` column, centred vertically. Heading `text-[2.2rem] font-bold`; fields and the submit button are 48px (`h-12 text-base`). Below: Privacy and Terms as quiet links. Nothing else: no feature list, no stats, no testimonial.
-- **Brand panel** (`lg` only): a black tile (`rounded-[1.75rem] bg-black text-white`) filled with a **grain gradient** in the brand colours (for an orange brand: `#FFFFFF`, `#FC7819`, `#CC4A06`, `#FFFFFF`, `shape="corners"`, from `@paper-design/shaders-react`), still under reduced motion. One large headline (`text-[3.6rem] xl:text-[4.6rem] font-bold leading-[0.98]`) and at most one link. Put the shader in one shared `Grain` component; the landing page reuses it.
+Working code: `demo/src/components/screens/sign-in.tsx` and `ascii-logo.tsx`.
+
+- **Split layout.** `grid min-h-dvh gap-tile bg-card p-tile lg:grid-cols-[0.94fr_1.06fr]`. No paper canvas and no card floating on one.
+- **Form side:** one bordered tile (`rounded-tile border border-border p-tile`, no shadow). Top row: logo and product name on the left, a **Back** pill on the right. The form sits in a `max-w-[24rem]` column, centred vertically.
+- **Log in and Sign up are two tabs on one page**, a full-width pill track with a solid `bg-primary` chosen tab (`role="tablist"`, arrow keys switch). The email stays filled in when the tab changes; errors are cleared.
+- Heading `text-[2.2rem] font-bold`; fields and the submit button are 48px. Sign up adds the name and a password hint ("At least 8 characters."). On submit, focus goes to the first wrong field. Use real `autocomplete` values (`email`, `current-password`, `new-password`, `name`).
+- **Password field:** an eye button inside the field, 44px, `aria-label` "Show password" or "Hide password". Hide the browser's own (`input::-ms-reveal`).
+- **Forgot password?** sits under the password on the right (log in only). **Terms and Conditions** and **Privacy Policy** are named in one line under the button. If a page does not exist yet, say so when it is clicked; never leave a dead link.
+- **Autofill** keeps the field's own colours; the token file overrides the browser's blue or yellow fill.
+- **Brand panel** (`lg` only): a black tile (`rounded-tile bg-art`) with the product logo drawn in small characters on a canvas, and nothing else: no headline, no feature list. Characters are about 4 x 7px so curves stay smooth, denser where the logo is solid. They shimmer slowly and scatter around the pointer. Colours come from `--art-mark` and `--art-foreground`. Draw at 30fps by copying pixels, not with thousands of `fillText` calls; stand still under reduced motion.
 - **Social sign-in that isn't built yet** stays visible but disabled: `aria-disabled="true"`, `cursor-not-allowed bg-muted text-muted-foreground`, and a tooltip "Coming soon: Google sign-in will be integrated". Never a button that silently does nothing.
 - Phones show the form tile only.
 - Onboarding / setup wizards use the same canvas with the product mark row and a white step tile; step markers are round, done steps show a check **icon** (not a "✓" glyph).
@@ -282,7 +226,7 @@ Calendars, boards (kanban), schedules, chat, maps and editors are *workspaces*: 
 
 | Width | What changes | Source |
 |---|---|---|
-| < 640 (`max-sm`, `usePhone`) | phone header (search behind an icon, no Theme/Settings buttons), stacked page headers, dialogs become bottom sheets, square canvas | `src/hooks/use-media-query.ts`, `app-header.tsx`, `form-page.tsx`, `src/components/ui/dialog.tsx` |
+| < 640 (`max-sm`, `usePhone`) | phone header (search behind an icon), stacked page headers, dialogs become bottom sheets, square canvas | `src/hooks/use-media-query.ts`, `app-header.tsx`, `form-page.tsx`, `src/components/ui/dialog.tsx` |
 | < 768 or `pointer: coarse` | legibility floor bumps text to 13/14px, inputs to 16px | `globals.css` around line 1117 |
 | ≥ 768 | body 15px | `globals.css` |
 | < 1024 (`max-lg`) | sidebar becomes a drawer, mobile dock shown, content gets dock padding | `app-sidebar.tsx` (`DESKTOP_NAV_QUERY`), `mobile-dock.tsx`, `app-shell.tsx` |
@@ -294,8 +238,7 @@ Calendars, boards (kanban), schedules, chat, maps and editors are *workspaces*: 
 
 ```
 fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md
-rounded-full border border-black/[0.05] bg-card/95 px-2 backdrop-blur-md
-shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)] dark:border-white/[0.08]
+rounded-full border border-edge bg-card/95 px-2 backdrop-blur-md shadow-dock
 ```
 
 - Items, in order: Home, the main list, the raised **New** (primary create) button, a second key list, Menu.
@@ -305,7 +248,8 @@ shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)] dark:border-white/[0.08]
 
 **Drawer:**
 - It **always opens expanded on phones**: `collapsed={collapsed && !topNav && !mobileOpen}`.
-- Scrim: `bg-[rgba(15,23,42,0.18)]`.
+- Scrim: `bg-scrim`. The panel is lightly frosted: `bg-card/80 backdrop-blur-xl rounded-r-tile`.
+- It follows the page's mode (light in light mode), with the same menu as the sidebar at 44px rows.
 - Esc closes it, and body scroll is locked while it is open (iOS).
 - Navigation is `inert` and `aria-hidden` when off-screen.
 
@@ -314,7 +258,7 @@ shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)] dark:border-white/[0.08]
 **Compact header on phones:**
 - The hamburger button (`lg:hidden`) comes first.
 - Search collapses to an icon button. Tapping it overlays the full pill (`absolute inset-x-3 top-2.5 z-30`) and hides the actions with `invisible`.
-- Theme moves into the account menu, and Settings is `hidden sm:inline-flex`.
+- Appearance (the palette button) stays in the bar.
 
 **Stacked page headers** (`form-page.tsx`):
 
@@ -327,7 +271,7 @@ bg-background/90 backdrop-blur-md
 - Buttons are `h-10 rounded-full px-5`, or `max-sm:px-3` on phones.
 - The dashboard greeting row follows the same pattern: `flex-col sm:flex-row`, with date controls `h-10` on phones and `sm:h-9`.
 
-**KPI grid.** `grid grid-cols-2 gap-[var(--page-gap)] lg:grid-cols-4`: 2×2 on phones and tablets, four in a row from lg (`metric-strip.tsx`). The dashboard tightens `--page-gap` to `0.75rem`.
+**KPI grid.** `grid grid-cols-2 gap-[var(--page-gap)] lg:grid-cols-4`: 2×2 on phones and tablets, four in a row from lg (`metric-strip.tsx`). 
 
 **Dashboard on phones.** The class tabs become a `grid-cols-4` tile grid (`sm:hidden`), and table columns are trimmed with `max-sm:hidden`.
 
@@ -380,19 +324,32 @@ bg-background/90 backdrop-blur-md
 
 ## 7. Dark mode
 
-- **Palette.** Cool ink: canvas `#111216`, cards `#1a1c21`, borders `#33363f`. Cobalt lifts to `#86a5ff` and stays on actions, links and focus, never on the canvas. Cards lose their shadow (`--shadow-card: none`). Tiles keep a `dark:border-white/[0.06]` edge.
+- **Palette.** Cool ink: canvas `#111216`, cards `#1a1c21`, borders `#33363f`. Cobalt lifts to `#86a5ff` and stays on actions, links and focus, never on the canvas. Cards lose their shadow (`--shadow-card: none`). Tiles keep their `border-edge` hairline.
 - **Action text flips.** `--primary` is light in dark mode, so primary buttons and the active nav pill carry dark navy text: always pair `bg-primary` with `text-primary-foreground`, never `text-white`.
 - **Inverted flips.** It is near-white in dark mode, so tooltips and value pills become light with dark text.
 - **Readable badge and pill text:**
   - Text on solid chart or status fills is `text-white dark:text-neutral-950` (or `dark:text-black`), because dark-mode chart colours are lighter.
   - `--warning-foreground` in dark is `#fde68a` (it was `#3d2c05`, unreadable). Commit `15a2d9fe`.
   - The delivery-ratio pill sits on an inverted card, so its colour flips with it: pastel `#7ee2a8` / `#ffc46b` on the dark card in light mode, `dark:text-emerald-700` / `dark:text-amber-800` on the light card in dark mode. Commit `147886d6`.
-- **Warm wash halved:**
-  - Canvas and rail: 0.2/0.07 and 0.19/0.065 in light, 0.1/0.04 in dark.
+- **Warm wash halved** (optional, dashboard canvas and chart cards only, never the sidebar):
+  - Canvas: 0.2/0.07 in light, 0.1/0.04 in dark.
   - Card: 0.09/0.028 in light, 0.06/0.02 in dark (about two thirds).
   - Source: `globals.css` around line 1266.
 - **Font smoothing.** Grayscale antialiasing is used in dark mode only. Light mode uses `auto`, because grayscale made dark-on-light text thin.
 - **Form controls.** Dark-mode inputs, textareas, select triggers and input groups take `var(--card)` with `var(--border)`.
+
+---
+
+### 7.1 Appearance: colour mode and theme presets
+
+Working code: `demo/src/components/appearance.tsx` and `demo/src/lib/theme.ts`.
+
+- **Two independent choices on `<html>`.** The mode is the `.dark` class; the preset is `data-theme`. Each preset is a light block `[data-theme="x"]` and a dark block `[data-theme="x"].dark, [data-theme="x"] .dark` that override the same variables. The second selector covers the always-dark sidebar in light mode.
+- **`@theme inline`** maps utilities to the variables, so a preset needs no new classes and components never change.
+- **The dialog:** title "Appearance", "Color mode" (Light, Dark, System, with icons) and "Theme preset" (one button per preset, three columns), then Done. The buttons are native radios in a `fieldset`, so arrow keys work; the chosen one gets a `border-primary` outline. Changes apply at once.
+- **No flash.** A small inline script in `<head>` reads the saved choice and sets `data-mode`, `data-theme` and `.dark` before the first paint. The same script follows the system setting and other tabs live. Put `suppressHydrationWarning` on `<html>`.
+- **Switch all colours together:** turn transitions off for one frame (`data-switching`), or every element fades at its own speed.
+- **Shipped presets:** Default (Cobalt Paper), **Vercel** (tweakcn's preset, Geist, 12px tiles) and **Tokyo** (the Tokyo Night editor palette; tweakcn has none). Body text is 4.5:1 or better in all six combinations: check this again for every preset you add, small grey labels and counts on a filled tab first.
 
 ---
 
@@ -403,20 +360,15 @@ bg-background/90 backdrop-blur-md
    - dropdowns and flyouts at `rounded-[1.25rem]` (20px)
    - inputs and menu items at `rounded-xl`, which with `--radius: .75rem` is **16.8px**, not 12px
 
-   Follow the code, or update `kakoi-rules.md`.
 2. **Card recipe duplication.** The tile class string is repeated in `surface.ts`, `analytics-skeleton.tsx`, `metric-strip.tsx` and `app-sidebar.tsx`. Its shadow does not use `--shadow-card`. Prefer the token, or one shared constant.
-3. **Stale comments and copy:**
-   - `AppHeader`'s `framed` prop doc and `nav-layout-dialog.tsx` ("your account at the bottom") still say the account sits in the sidebar footer. It moved to the header in `2ce4dbee`.
-   - `AppSidebar`'s "No visible heading" comment and "borderless on the dark frame" prop doc are also out of date.
+3. **The reference app still has the older shell** (a header over a light sidebar card). §4.1 to §4.3 replace it.
 4. **Raw colours:**
    - the notification unread dot `bg-[#f26a3d]`
    - the delivery-ratio pastels
    - the light-only `.status-*` utilities in `globals.css`, with no dark variants
 5. **One `transition-all`** remains, in `src/components/returns/return-receive.tsx`.
 6. **Lucide leftovers in the shell:** `Check` (app-header), `ArrowLeft` (form-page), `ChevronDown` and `LogOut` (account-menu), `Megaphone` (notification-menu), arrow icons (metric-strip).
-7. **Warm wash and dock label.**
-   - The warm wash is applied to `#app-sidebar` in every state, not only the collapsed rail as the checklist says.
-   - The dock's first item is labelled "Home", not "Dashboard".
+7. **Dock label.** The dock's first item is labelled "Home", not "Dashboard".
 8. **Breakpoint and toggle mismatches.**
    - Breakpoint detection is split: `usePhone` uses 640, the sidebar has its own 1024 `matchMedia`, and the legibility floor uses 767.
    - The non-framed sidebar's edge toggle sits at `left-[14.5rem]`, while the aside is `15.5rem` wide, even though its comment says it is centred on the border.
@@ -428,7 +380,7 @@ The public site is a **white page with black brand bands**, in the same colours 
 
 - **Header** (shared by every public page): full-width `sticky top-0 bg-card/95 backdrop-blur`, `h-18`, a bottom border that appears once scrolled. Logo left, section links centred, theme toggle, one primary **Log in** button. Links are absolute (`/#pricing`) so the same header works on legal pages. On phones the links move into a dropdown tile.
 - **Hero:** no box around it. Big headline on the left (`text-[4.8rem] font-bold tracking-[-0.045em]`, the last phrase in the brand colour, the logo inline), lead and two actions on the right, a "New" pill above. Then a **black band** with the grain and a small notch label, holding the product window: a white tile with a tab row of the product's modules (active tab: brand underline, bold) and the real product view for each.
-- **Sections** alternate white and black. White sections: eyebrow in the brand colour, a heading of `text-[3.3rem]` on the left, the lead and a "more" link on the right, then cards (`rounded-[1.5rem] border`, visual on top, title and text below). Black sections: grain in its **dark tone** (no white in the gradient) so white text stays readable; centred heading; icon rings or figures in columns split by `border-white/15`.
+- **Sections** alternate white and black. White sections: eyebrow in the brand colour, a heading of `text-[3.3rem]` on the left, the lead and a "more" link on the right, then cards (`rounded-tile-sm border`, visual on top, title and text below). Black sections: grain in its **dark tone** (no white in the gradient) so white text stays readable; centred heading; icon rings or figures in columns split by `border-white/15`.
 - **Role or audience cards** each get an **animated SVG illustration**: an isometric tile in brand tints with one small loop that says what that role does (bars rising, a card sliding to Done, a ring ticking). Draw them in code with theme variables; stop them under reduced motion.
 - **Figures** are only facts about the product (modules, roles, trial days). Never invented customers, logos, testimonials or usage numbers.
 - **Pricing:** centred heading, a monthly/yearly switch with the real saving, one card per plan (icon chip, price, members pill, "Everything in X, plus:" with only the added items). The featured plan is a black card with the grain.

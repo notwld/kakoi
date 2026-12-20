@@ -1,0 +1,123 @@
+.branched-menu {
+  /* theme colors: light in the phone drawer, dark in the desktop sidebar */
+  --bm-ink: var(--foreground);
+  --bm-accent: var(--primary);
+  --bm-line: var(--border-strong);
+  --bm-font: 15px;
+  --bm-line-w: 1.5;
+  --bm-draw: 400ms;
+  --bm-fold: 300ms;
+  --bm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --bm-muted: color-mix(in srgb, var(--bm-ink) 72%, transparent);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--space) var(--space);
+  color: var(--bm-ink);
+  font-size: var(--bm-font);
+  line-height: 18px;
+}
+
+.branched-menu__head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 9px 0;
+  border-radius: 6px;
+  color: var(--bm-muted);
+  font-size: var(--bm-font);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: color 200ms ease;
+}
+.branched-menu__section[data-open] > .branched-menu__head,
+.branched-menu__head:hover { color: var(--bm-ink); }
+
+.branched-menu__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--bm-fold) var(--bm-ease-out);
+}
+[data-open] > .branched-menu__body { grid-template-rows: 1fr; }
+.branched-menu__fold { min-height: 0; overflow: hidden; }
+.branched-menu__tree { position: relative; box-sizing: border-box; padding: 4px 0; }
+
+.branched-menu__lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+[data-open] > .branched-menu__body > .branched-menu__fold > .branched-menu__tree > .branched-menu__lines { opacity: 1; transition: opacity 250ms ease 100ms; }
+.branched-menu__base,
+.branched-menu__reach { fill: none; stroke-width: var(--bm-line-w); stroke-linecap: round; stroke-linejoin: round; }
+.branched-menu__base { stroke: var(--bm-line); transition: d var(--bm-fold) var(--bm-ease-out); }
+.branched-menu__reach {
+  stroke: var(--bm-accent);
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset var(--bm-draw) var(--bm-ease-out), d var(--bm-fold) var(--bm-ease-out);
+}
+.branched-menu__reach[data-on] { stroke-dashoffset: 0; }
+
+.branched-menu__item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--bm-row);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 calc(var(--bm-indent) + 8px);
+  color: var(--bm-muted);
+  outline: none;
+  transition: color 200ms ease;
+}
+.branched-menu__item > .branched-menu__chevron { margin: 0 2px 0 auto; }
+.branched-menu__item--within,
+.branched-menu__item:hover { color: var(--bm-ink); }
+.branched-menu__item[aria-current] { color: var(--bm-accent); font-weight: 500; }
+.branched-menu__item::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0 2px var(--bm-indent);
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+@media (hover: hover) {
+  .branched-menu__item:hover::before { opacity: 0.055; }
+}
+.branched-menu__item[aria-current]::before { opacity: 0.14; }
+
+.branched-menu__icon { display: inline-flex; flex: none; }
+.branched-menu__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branched-menu__chevron { display: inline-flex; opacity: 0.6; }
+[data-open] > button > .branched-menu__chevron { transform: rotate(180deg); }
+
+.branched-menu__head:focus-visible,
+.branched-menu__item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* touch sizes in the phone and tablet drawer */
+@media (max-width: 1023.98px) {
+  .branched-menu__head { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .branched-menu__chevron,
+  .branched-menu__item > span { transition: transform 200ms var(--bm-ease-out); }
+  .branched-menu__item:active > span { transform: scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .branched-menu__body,
+  .branched-menu__base,
+  .branched-menu__reach { transition: none; }
+}

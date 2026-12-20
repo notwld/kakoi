@@ -1,0 +1,992 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+/* Every colour, radius, shadow, font and space in the app is a token in this file. Components only use token names.
+ * Everything between the two markers is copied from ../skills/kakoi/assets/kakoi-tokens.css, presets included: edit it there.
+ * Put tokens that only this app needs below the second marker. */
+
+/* kakoi:start */
+/* =====================================================================================================================
+ * kakoi-tokens.css: the Kakoi theme as one portable file for a Tailwind v4 (+ shadcn) project.
+ *
+ * Extracted from the shipped reference redesign (frontend/src/app/globals.css). Layout, type and motion values are
+ * copied as they are; the colours are the Cobalt Paper palette (2.0.0). Selectors changed:
+ *   - `body:has(.product)` (the in-app palette)        -> `:root`
+ *   - `.dark body:has(.product)`                       -> `.dark`
+ *   - `.mo-table-scroll`                               -> `.kakoi-table-scroll` (the old name is kept as an alias)
+ * Dropped as reference-app-only: the landing palette, the per-font switcher blocks (Jakarta, Roboto, Montserrat, Mona),
+ * the old colour presets, the theme-dialog swatches, the toast, OTP and landing-glow
+ * rules, and the light-only `.status-*` utilities.
+ *
+ * HOW TO USE
+ *   globals.css:
+ *     @import "tailwindcss";
+ *     @import "tw-animate-css";            (optional: shadcn's enter/exit animations, see section 9)
+ *     @import "./kakoi-tokens.css";
+ *     @custom-variant dark (&:is(.dark *));
+ *   Load Satoshi in <head> (section 0 has the CSS-only alternative):
+ *     <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+ *     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+ *     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
+ *   Dark mode is a `.dark` class on <html> (next-themes `attribute="class"`).
+ *   Frame: `.app-frame` around everything, `.dark .kakoi-rail` on the desktop sidebar, `.kakoi-canvas` on the page panel.
+ *   Presets: <html data-theme="vercel"> or "tokyo" (section 15). No attribute is the default, Cobalt Paper.
+ *
+ * SECTIONS
+ *   0. Satoshi font loading
+ *   1. @theme inline: maps the tokens to Tailwind utilities (bg-card, text-muted-foreground, bg-inverted, text-title...)
+ *   2. Typeface tokens: Satoshi, weight scale, tracking
+ *   3. Brand tokens (light + dark): the only place the brand colour lives. Swap these per project.
+ *   4. Neutral light tokens (:root): canvas, surfaces, text, borders, status, charts, shadows, sidebar, inverted
+ *   5. Neutral dark tokens (.dark)
+ *   6. Layout and motion tokens: radius, motion, --touch-min
+ *   7. Base layer: body type, headings, focus ring, scrollbars, cursor
+ *   8. Kakoi canvas and soft controls (white with a visible edge everywhere)
+ *   9. Motion: closing animations hold their last frame, view transitions, skeleton shimmer, reduced motion
+ *  10. Legibility floor (min 12px desktop, 13-14px phones, 16px inputs) and touch hit areas (44px)
+ *  11. Warm wash: canvas and card glow, light + dark
+ *  12. Dashboard scaling for small laptops and very wide monitors
+ *  13. Space and shape: the one 12px spacing value, tile radii, frame, edges, scrim, shadows
+ *  14. Rules that use them: shadow utilities, frame, last tile grows, autofill, theme switch
+ *  15. Presets: Vercel and Tokyo, each in light and dark
+ * ===================================================================================================================== */
+
+/* ---- 0. Satoshi ------------------------------------------------------------------------------------------------------
+ * Satoshi ships 300/400/500/700/900. Free for commercial use (Fontshare). Load it with the <link> above (what the
+ * shipped app does, in app/layout.tsx). If you must load it from CSS, put this as the FIRST line of globals.css, above
+ * @import "tailwindcss" (an @import url() inside this file would be inlined mid-sheet by Tailwind and become invalid):
+ *   @import url("https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap");
+ */
+
+/* ---- 1. Tailwind mapping ---------------------------------------------------------------------------------------------
+ * Copied from the real @theme block. Gives bg-surface, bg-surface-subtle, bg-surface-sunken, text-ink, bg-inverted,
+ * text-inverted-foreground, border-border-strong, bg-success / text-success-foreground (and warning, danger, info),
+ * bg-chart-1..10, the sidebar colours, font-sans / font-heading, tracking-title and the role-based text sizes. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-inverted: var(--inverted);
+  --color-inverted-foreground: var(--inverted-foreground);
+  --color-border-strong: var(--border-strong);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  --font-mono: var(--font-ui-mono), ui-monospace, monospace;
+  --font-heading: var(--font-ui), system-ui, sans-serif;
+  /* `tracking-title` follows the font's heading tracking (section 2). */
+  --tracking-title: var(--tracking-heading);
+  /* Type scale by role. No --line-height companions on purpose: text keeps the line height of its context. */
+  --text-caption: 0.75rem;   /* 12px */
+  --text-label: 0.8125rem;   /* 13px */
+  --text-ui: 0.875rem;       /* 14px */
+  --text-body: 0.9375rem;    /* 15px */
+  --text-lead: 1rem;         /* 16px */
+  --text-subtitle: 1.125rem; /* 18px */
+  --text-title: 1.25rem;     /* 20px */
+  --text-display: 1.375rem;  /* 22px */
+  --radius-xs: 0.25rem;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-10: var(--chart-10);
+  --color-chart-9: var(--chart-9);
+  --color-chart-8: var(--chart-8);
+  --color-chart-7: var(--chart-7);
+  --color-chart-6: var(--chart-6);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ---- 2. Typeface tokens ----------------------------------------------------------------------------------------------
+ * Tailwind's font-medium / font-semibold / font-bold read --font-weight-*. Satoshi: Regular (400) for text, Medium (500)
+ * for titles, labels and emphasis, Bold (700) only for tiny chips. `font-semibold` is deliberately 500 (Satoshi has no
+ * 600 cut). The original also chained the next/font Plus Jakarta variable and Inter as fallbacks. */
+:root {
+  --font-ui: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 700;
+  --tracking-body: -0.005em;
+  --tracking-product: -0.005em;
+  --tracking-heading: -0.03em;
+}
+
+/* ---- 3. BRAND ---------------------------------------------------------------------------------------------------------
+ * Cobalt Paper, the default palette. Swap these for another product; everything else stays neutral.
+ * Cobalt is the action colour: primary buttons, the active nav pill, selected states, links, focus rings and chart-1.
+ * White on #1f4fe0 is 6.5:1. Dark mode lifts it to #86a5ff with deep navy text (7.6:1).
+ * Ink (--inverted, section 4) is for tooltips, value pills, dark feature tiles and secondary dark buttons. */
+:root {
+  --primary: #1f4fe0;
+  --primary-foreground: #ffffff;
+  --ring: #1f4fe0;
+  --sidebar-ring: #1f4fe0;
+  --chart-1: #1f4fe0;
+}
+.dark {
+  --primary: #86a5ff;
+  --primary-foreground: #0a1433;
+  --ring: #86a5ff;
+  --sidebar-ring: #86a5ff;
+  --chart-1: #86a5ff;
+}
+
+/* ---- 4. Neutral light tokens -----------------------------------------------------------------------------------------
+ * Warm paper canvas #f3f1ec with white tiles. Text pairs are WCAG AA (>= 4.5:1); --input and chart colours clear 3:1.
+ * Success is a yellower green, and info and chart-2 stay clear of cobalt, so none of them reads as the brand. */
+:root {
+  --accent-blue: #3557c9;
+  --accent-red: #c62828;
+  --accent-green: #15803d;
+  --accent-amber: #f59e0b;
+  --chrome: #ffffff;
+  --background: #f3f1ec;
+  --foreground: #16181d;
+  --surface: #ffffff;
+  --surface-subtle: #f9f8f5;
+  --surface-sunken: #eceae4;
+  --ink: #101216;
+  --card: #ffffff;
+  --card-foreground: #16181d;
+  --popover: #ffffff;
+  --popover-foreground: #16181d;
+  --secondary: #ffffff;
+  --secondary-foreground: #16181d;
+  --muted: #efede7;
+  --muted-foreground: #5a5c63; /* 6.7:1 on white, 5.9:1 on the canvas */
+  --accent: #f1efea;
+  --accent-foreground: #16181d;
+  --destructive: #dc2626;
+  --border: #e4e1d9;
+  --border-strong: #d3d0c7;
+  --input: #88867f;
+  --success: #16a34a;
+  --success-foreground: #166534;
+  --warning: #d97706;
+  --warning-foreground: #92400e;
+  --danger: #dc2626;
+  --danger-foreground: #b91c1c;
+  --info: #0369a1;
+  --info-foreground: #075985;
+  /* chart-1 is the brand (section 3) */
+  --chart-2: #0f766e;
+  --chart-3: #b91c1c; /* deeper than --danger so it differs from chart-5 green in lightness (colour-blind safe) */
+  --chart-4: #ff6238;
+  --chart-5: #16a34a;
+  --chart-6: #e4ae35;
+  --chart-7: #71717a;
+  --chart-8: #a855f7;
+  --chart-9: #a1a1aa;
+  --chart-10: #10b58e;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-dropdown: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.14);
+  /* Sidebar: white card, near-ink labels (>= 7:1), BRAND active pill (sidebar-primary). */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3e4047;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #f1efea;
+  --sidebar-accent-foreground: #16181d;
+  --sidebar-border: #eceae4;
+  /* Inverted (ink): tooltips, value pills, dark feature tiles, secondary dark buttons. Near-black in light. */
+  --inverted: #16181d;
+  --inverted-foreground: #ffffff;
+  color-scheme: light;
+}
+
+/* ---- 5. Neutral dark tokens ------------------------------------------------------------------------------------------
+ * Cool ink dark shell. Brand stays on actions, links and focus, never the canvas. Cards lose their shadow. */
+.dark {
+  --chrome: #1a1c21;
+  --background: #111216;
+  --foreground: #f5f4f0;
+  --surface: #1a1c21;
+  --surface-subtle: #21232a;
+  --surface-sunken: #0d0e12;
+  --ink: #ffffff;
+  --card: #1a1c21;
+  --card-foreground: #f5f4f0;
+  --popover: #1a1c21;
+  --popover-foreground: #f5f4f0;
+  --secondary: #21232a;
+  --secondary-foreground: #f5f4f0;
+  --muted: #282a32;
+  --muted-foreground: #b9bac2;
+  --accent: #2f323b;
+  --accent-foreground: #f5f4f0;
+  --destructive: #f87171;
+  --border: #33363f;
+  --border-strong: #494d58;
+  --input: #7a7e8b;
+  --success: #4ade80;
+  --success-foreground: #dcfce7;
+  --warning: #fbbf24;
+  --warning-foreground: #fde68a; /* light amber: readable on dark badges */
+  --danger: #f87171;
+  --danger-foreground: #fee2e2;
+  --info: #7dd3fc;
+  --info-foreground: #e0f2fe;
+  --chart-2: #14b8a6;
+  --chart-3: #f87171;
+  --chart-4: #fb923c;
+  --chart-5: var(--success);
+  --chart-6: var(--warning);
+  --chart-7: #a1a1aa;
+  --chart-8: #d8b4fe;
+  --chart-9: #a1a1aa;
+  --chart-10: #5eead4;
+  --sidebar: #16181c;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #25272e;
+  --sidebar-accent-foreground: #f5f4f0;
+  --sidebar-border: #2c2e36;
+  --shadow-card: none;
+  --shadow-dropdown: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.6);
+  /* Inverted flips to near-white in dark mode. */
+  --inverted: #f5f4f0;
+  --inverted-foreground: #16181d;
+  color-scheme: dark;
+}
+
+/* ---- 6. Layout and motion tokens ------------------------------------------------------------------------------------- */
+:root {
+  --radius: 0.75rem; /* rounded-lg 12px (inputs); rounded-xl 16.8px; rounded-2xl 21.6px. Tiles use rounded-[1.75rem]. */
+
+  /* Motion: selective properties only, never `transition: all`. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 280ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  --touch-min: 2.75rem; /* 44px: WCAG 2.5.5 enhanced target */
+}
+
+/* ---- 7. Base layer ---------------------------------------------------------------------------------------------------
+ * App body: 16px on phones (mobile a11y), 15px from 768px, never ultra-light weights. Headings take Satoshi Medium.
+ * The original scoped the body rules to `body:has(.product)` and pinned the shell to 100dvh with overflow hidden. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Scrollbars: thin rounded thumb from the theme, no track or arrows, inset so it clears rounded corners. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track {
+    margin-block: 14px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--muted-foreground) 35%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent;
+    }
+  }
+
+  html {
+    @apply h-full w-full font-sans scroll-smooth;
+  }
+
+  body {
+    @apply h-full w-full bg-background text-foreground;
+    height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: var(--tracking-product);
+    font-weight: var(--font-weight-normal);
+    font-synthesis: none;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 0.9375rem; /* 15px desktop density without going thin */
+    }
+  }
+
+  body :where(.font-thin, .font-extralight, .font-light) {
+    font-weight: var(--font-weight-normal);
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-heading);
+    line-height: 38px;
+  }
+
+  h2 {
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-body);
+    line-height: 1.35;
+  }
+
+  h3,
+  h4 {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-body);
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-3 ring-ring/50;
+    transition-property: box-shadow, outline-color, color, background-color, border-color;
+    transition-duration: var(--motion-fast);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Touch screens: 36px chrome icon buttons grow to 44px (desktop keeps 36px). */
+  @media (pointer: coarse) {
+    :where(button.size-9, a.size-9) {
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
+    }
+  }
+}
+
+/* Dark form controls inherit shell tokens (never assume a white fill). */
+.dark [data-slot="input"],
+.dark [data-slot="textarea"],
+.dark [data-slot="select-trigger"],
+.dark [data-slot="input-group"] {
+  background-color: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+/* Native radios, checkboxes and ranges take the brand colour, not browser blue. */
+input[type="radio"],
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--primary);
+}
+
+/* One lighter stroke for lucide glyphs, if any remain (Hugeicons are the standard). */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+@utility font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Diagonal hatching for chart tracks (the empty part of a column, meter or bar). */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--foreground) 10%, transparent) 0 1.5px,
+    transparent 1.5px 6px
+  );
+  background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+/* ---- 8. Kakoi canvas and soft controls -------------------------------------------------------------------------------
+ * `.kakoi-canvas` is the rounded paper panel that holds the page, beside the sidebar. Soft controls (outline/secondary
+ * buttons, select pills, search pill, inputs) are WHITE everywhere with a visible hairline edge. A grey control fill
+ * inside white cards was tried and rejected: fields read as disabled. --control-edge uses --border-strong so the edge
+ * shows on white; in dark mode --card and --border-strong come from the dark palette.
+ * Use: `bg-control hover:bg-control-hover border border-(--control-edge)`. */
+body {
+  --control: var(--card);
+  --control-edge: var(--border-strong, color-mix(in srgb, var(--foreground) 18%, transparent));
+}
+@utility bg-control {
+  background-color: var(--control);
+}
+@utility bg-control-hover {
+  background-color: color-mix(in srgb, var(--foreground) 7%, var(--control));
+}
+
+/* ---- 9. Motion -------------------------------------------------------------------------------------------------------
+ * tw-animate-css runs exit animations with fill-mode none, so a closing dialog/menu snapped back to full opacity for one
+ * frame before unmounting (the "flash on close"). Holding the last frame removes it. */
+@layer base {
+  [class*="animate-out"] {
+    --tw-animation-fill-mode: forwards;
+  }
+}
+
+@layer base {
+  img,
+  svg {
+    transition-property: opacity, filter, transform;
+    transition-duration: var(--motion-slow);
+    transition-timing-function: var(--motion-ease-out);
+  }
+}
+
+/* Same-origin navigations: soft crossfade. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--motion-ease);
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="skeleton"] {
+    position: relative;
+    overflow: hidden;
+  }
+  [data-slot="skeleton"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 10%, transparent), transparent);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    animation-delay: var(--skeleton-delay, 0ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---- 10. Legibility floor and touch hit areas ------------------------------------------------------------------------
+ * Unlayered on purpose so it beats dense utility sizes (text-[10px]..text-[13px]) without editing call sites.
+ * Desktop: nothing under 12px. Phones/touch: 13px for captions, 14px for labels, 16px for inputs (stops iOS zoom).
+ * Small text is never tracked tighter. Grayscale antialiasing only in dark mode (on light it made text thin). */
+body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+.dark body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body :is([class*="text-[8"], [class*="text-[9"], [class*="text-[10"], [class*="text-[11"]) {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+body :is(.text-caption, .text-xs) {
+  letter-spacing: 0;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  body :is([class*="text-[8"], [class*="text-[9"], [class*="text-[10"], [class*="text-[11"], .text-caption, .text-xs) {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  /* count badges on tab corners: readable but compact */
+  body :is(.rounded-full)[class*="min-w-"]:is([class*="text-["], .text-caption) {
+    font-size: 0.75rem;
+  }
+  body :is([class*="text-[12"], [class*="text-[13"], .text-label, .text-sm) {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  body :is(.recharts-cartesian-axis-tick-value, .recharts-label, .recharts-legend-item-text) {
+    font-size: 0.8125rem;
+  }
+  body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+/* Table scroll panes: momentum scroll, header-height scroll padding, 15px cells on touch. */
+:is(.kakoi-table-scroll, .mo-table-scroll) {
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 2.75rem;
+}
+@media (pointer: coarse) {
+  :is(.kakoi-table-scroll, .mo-table-scroll) :is(td, th) {
+    font-size: 0.9375rem;
+  }
+  /* Every control in a list gets a >= 44px hit area through an invisible extension; the dense layout is unchanged. */
+  :is(.kakoi-table-scroll, .mo-table-scroll) :is(button, [role="checkbox"], a[href]) {
+    position: relative;
+  }
+  :is(.kakoi-table-scroll, .mo-table-scroll) :is(button, [role="checkbox"])::after {
+    content: "";
+    position: absolute;
+    inset: max(-0.75rem, calc((100% - var(--touch-min)) / 2));
+  }
+  :is(.kakoi-table-scroll, .mo-table-scroll) a[href]::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem 0;
+  }
+}
+
+/* ---- 11. Warm wash ---------------------------------------------------------------------------------------------------
+ * A faint amber-to-peach glow rising from the bottom and fading out going up. On the dashboard canvas (`.dash-warm`
+ * inside `.kakoi-canvas`) and the dashboard chart cards (`.dash-card`), never the sidebar. Dark mode is about
+ * half as strong. Never behind tables or forms; never on inverted cards. */
+:root {
+  --warm-wash: radial-gradient(140% 70% at 50% 112%, rgba(255, 184, 88, 0.2), rgba(255, 150, 90, 0.07) 42%, transparent 78%);
+  --warm-card: linear-gradient(0deg, rgba(255, 184, 88, 0.09) 0%, rgba(255, 150, 90, 0.028) 40%, transparent 70%);
+}
+.dark {
+  --warm-wash: radial-gradient(140% 70% at 50% 112%, rgba(255, 160, 60, 0.1), rgba(255, 120, 60, 0.04) 42%, transparent 78%);
+  --warm-card: linear-gradient(0deg, rgba(255, 160, 60, 0.06) 0%, rgba(255, 120, 60, 0.02) 40%, transparent 70%);
+}
+.kakoi-canvas:has(.dash-warm) {
+  background-image: var(--warm-wash);
+  background-repeat: no-repeat;
+}
+.dash-card:not([class*="bg-inverted"]) {
+  background-image: var(--warm-card);
+  background-repeat: no-repeat;
+}
+
+/* ---- 12. Dashboard scaling (`.dash-fit` on the dashboard root) -------------------------------------------------------
+ * Small laptops (1024-1499px, e.g. 1366x768 or 1920 at 150%) get the 14" MacBook layout scaled down instead of
+ * full-size cards with room for one row. Very wide monitors get it slightly larger so cards don't stretch thin. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .dash-fit {
+    zoom: 0.84;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1499.98px) {
+  .dash-fit {
+    zoom: 0.9;
+  }
+}
+@media (min-width: 2200px) {
+  .dash-fit {
+    zoom: 1.12;
+  }
+}
+
+/* ---- 13. Space and shape ------------------------------------------------------------------------------------------ */
+:root {
+  /* One spacing value for the whole layout: card padding, gaps between cards, and margins. 0.75rem = p-3 = 12px.
+   * Use it as p-tile, gap-tile, mt-tile and so on. */
+  --space: 0.75rem;
+  --page-pad: var(--space);
+  --page-gap: var(--space);
+  --card-pad: var(--space);
+  --field-gap: var(--space);
+
+  --tile-radius: 1.75rem;
+  --tile-radius-sm: 1.5rem;  /* tiles on phones, panes inside a tile */
+  --popup-radius: 1.25rem;
+  --inner-radius: 1.1rem;    /* rows and cards inside a tile */
+  --frame-radius: 2rem;
+
+  --frame: #111216;          /* around the page on desktop; the sidebar sits on it and is dark in both modes */
+  --edge: rgb(0 0 0 / 0.04); /* hairline around a tile */
+  --scrim: rgb(0 0 0 / 0.35);
+  --art: #000000;            /* the sign-in picture */
+  --art-foreground: #ffffff;
+  --art-mark: #1f4fe0;
+  --shadow-tile: 0 1px 3px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.06);
+  --shadow-dock: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+  --shadow-pinned: -10px 0 12px -10px rgb(0 0 0 / 0.12);
+}
+.dark { --edge: rgb(255 255 255 / 0.06); }
+html.dark { --frame: #08090b; }
+/* --control is worked out once on <body>, so the always-dark sidebar has to set it again. */
+.kakoi-rail.dark { --control: var(--card); --control-edge: var(--border-strong); --sidebar-primary: #1f4fe0; --sidebar-primary-foreground: #ffffff; }
+
+@theme inline {
+  --spacing-tile: var(--space);
+  --radius-tile: var(--tile-radius);
+  --radius-tile-sm: var(--tile-radius-sm);
+  --radius-popup: var(--popup-radius);
+  --radius-inner: var(--inner-radius);
+  --radius-frame: var(--frame-radius);
+  --color-frame: var(--frame);
+  --color-edge: var(--edge);
+  --color-scrim: var(--scrim);
+  --color-art: var(--art);
+  --color-art-foreground: var(--art-foreground);
+  --color-art-mark: var(--art-mark);
+}
+
+/* ---- 14. Rules that use them -------------------------------------------------------------------------------------- */
+@utility shadow-dropdown { box-shadow: var(--shadow-dropdown); }
+@utility shadow-modal { box-shadow: var(--shadow-modal); }
+@utility shadow-tile { box-shadow: var(--shadow-tile); }
+@utility shadow-dock { box-shadow: var(--shadow-dock); }
+@utility shadow-pinned { box-shadow: var(--shadow-pinned); }
+
+dialog::backdrop { background: var(--scrim); }
+
+/* standards-shell 4.6: on desktop the page's last tile grows to the bottom of the canvas. */
+@media (min-width: 1024px) {
+  .app-main > :last-child:not([data-natural]):is([class*="shadow-tile"], [class*="rounded-tile"]) { flex-grow: 1; }
+  .app-frame { background: var(--frame); }
+}
+
+/* Browsers paint their own color on autofilled fields. Cover it, and keep the focus ring. */
+input:autofill { -webkit-text-fill-color: var(--foreground); caret-color: var(--foreground); box-shadow: inset 0 0 0 4rem var(--control); }
+input:autofill:focus-visible { box-shadow: inset 0 0 0 4rem var(--control), 0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent); }
+/* The password field has its own reveal button. */
+input::-ms-reveal { display: none; }
+
+/* Set for one frame while the theme changes, so every colour switches at once instead of fading at its own speed. */
+[data-switching] *, [data-switching] *::before, [data-switching] *::after { transition: none !important; }
+
+/* ---- 15. Presets --------------------------------------------------------------------------------------------------
+ * <html data-theme="…"> picks the preset and <html class="dark"> picks the mode, so the two never depend on each other.
+ * "[data-theme] .dark" covers the sidebar, which stays dark in light mode.
+ * To add one: copy a light and a dark block, then add its name to the list in your Appearance dialog. */
+
+/* Vercel: tweakcn's "vercel" preset. Its chart colours are greys plus one amber and one blue; the hues below are added so
+ * ten series stay apart, and status text is darker so it reads at 4.5:1. */
+[data-theme="vercel"] {
+  --font-ui: var(--font-geist), system-ui, sans-serif;
+  --font-ui-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.5rem;
+  --tile-radius: 0.75rem;
+  --tile-radius-sm: 0.75rem;
+  --popup-radius: 0.75rem;
+  --inner-radius: 0.5rem;
+  --frame-radius: 0.75rem;
+  --warm-wash: none;
+  --warm-card: none;
+
+  --primary: oklch(0 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0 0 0);
+  --sidebar-ring: oklch(0 0 0);
+  --chrome: oklch(1 0 0);
+  --background: oklch(0.97 0 0);
+  --foreground: oklch(0 0 0);
+  --surface: oklch(1 0 0);
+  --surface-subtle: oklch(0.985 0 0);
+  --surface-sunken: oklch(0.94 0 0);
+  --ink: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --destructive: oklch(0.55 0.2 25);
+  --border: oklch(0.92 0 0);
+  --border-strong: oklch(0.85 0 0);
+  --input: oklch(0.6 0 0);
+  --success: oklch(0.6 0.15 150);
+  --success-foreground: oklch(0.42 0.11 150);
+  --warning: oklch(0.67 0.15 70);
+  --warning-foreground: oklch(0.45 0.1 65);
+  --danger: oklch(0.63 0.19 23.03);
+  --danger-foreground: oklch(0.48 0.18 25);
+  --info: oklch(0.55 0.22 264.53);
+  --info-foreground: oklch(0.45 0.19 264);
+  --chart-1: oklch(0 0 0);
+  --chart-2: oklch(0.55 0.22 264.53);
+  --chart-3: oklch(0.52 0.2 25);
+  --chart-4: oklch(0.65 0.2 45);
+  --chart-5: oklch(0.6 0.15 150);
+  --chart-6: oklch(0.67 0.15 70);
+  --chart-7: oklch(0.56 0 0);
+  --chart-8: oklch(0.55 0.23 300);
+  --chart-9: oklch(0.65 0 0);
+  --chart-10: oklch(0.62 0.12 185);
+  --sidebar: oklch(0.99 0 0);
+  --sidebar-foreground: oklch(0 0 0);
+  --sidebar-primary: oklch(0 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-accent-foreground: oklch(0 0 0);
+  --sidebar-border: oklch(0.94 0 0);
+  --inverted: oklch(0 0 0);
+  --inverted-foreground: oklch(1 0 0);
+  --frame: oklch(0.18 0 0);
+  --edge: oklch(0.92 0 0);
+  --art-mark: oklch(0.55 0.22 264.53);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.09);
+  --shadow-tile: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+[data-theme="vercel"].dark,
+[data-theme="vercel"] .dark {
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --ring: oklch(0.72 0 0);
+  --sidebar-ring: oklch(0.72 0 0);
+  --chrome: oklch(0.14 0 0);
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --surface: oklch(0.14 0 0);
+  --surface-subtle: oklch(0.18 0 0);
+  --surface-sunken: oklch(0.1 0 0);
+  --ink: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.23 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.69 0.2 23.91);
+  --border: oklch(0.26 0 0);
+  --border-strong: oklch(0.37 0 0);
+  --input: oklch(0.56 0 0);
+  --success: oklch(0.75 0.17 150);
+  --success-foreground: oklch(0.85 0.14 150);
+  --warning: oklch(0.81 0.17 75.35);
+  --warning-foreground: oklch(0.87 0.13 80);
+  --danger: oklch(0.69 0.2 23.91);
+  --danger-foreground: oklch(0.8 0.11 22);
+  --info: oklch(0.68 0.17 258);
+  --info-foreground: oklch(0.82 0.09 255);
+  --chart-1: oklch(1 0 0);
+  --chart-2: oklch(0.62 0.19 260.84);
+  --chart-3: oklch(0.65 0.21 24);
+  --chart-4: oklch(0.74 0.17 50);
+  --chart-5: oklch(0.75 0.17 150);
+  --chart-6: oklch(0.81 0.17 75.35);
+  --chart-7: oklch(0.6 0 0);
+  --chart-8: oklch(0.7 0.18 300);
+  --chart-9: oklch(0.72 0 0);
+  --chart-10: oklch(0.78 0.13 185);
+  --sidebar: oklch(0.18 0 0);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0 0 0);
+  --sidebar-accent: oklch(0.32 0 0);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.32 0 0);
+  --inverted: oklch(1 0 0);
+  --inverted-foreground: oklch(0 0 0);
+  --edge: oklch(0.26 0 0);
+  --shadow-card: none;
+  --shadow-tile: none;
+}
+
+/* Tokyo: the Tokyo Night editor palette, "Light" for light mode and "Night" for dark (enkia/tokyo-night-vscode-theme,
+ * with its greys from folke/tokyonight.nvim). tweakcn has no Tokyo preset. The editor has no card colour in light mode,
+ * so the light surfaces are tints of its background. Light text is a step darker than
+ * the editor's #343b58, so small grey labels read at 4.5:1. */
+[data-theme="tokyo"] {
+  --warm-wash: none;
+  --warm-card: none;
+
+  --primary: #2959aa;
+  --primary-foreground: #ffffff;
+  --ring: #2959aa;
+  --sidebar-ring: #2959aa;
+  --chrome: #f6f7fb;
+  --background: #e1e2e7;
+  --foreground: #2b3150;
+  --surface: #f6f7fb;
+  --surface-subtle: #eff0f5;
+  --surface-sunken: #d5d6db;
+  --ink: #1a1b26;
+  --card: #f6f7fb;
+  --card-foreground: #2b3150;
+  --popover: #fafbfe;
+  --popover-foreground: #2b3150;
+  --secondary: #f6f7fb;
+  --secondary-foreground: #2b3150;
+  --muted: #e6e7ed;
+  --muted-foreground: #545a78;
+  --accent: #dcdee8;
+  --accent-foreground: #2b3150;
+  --destructive: #a8324a;
+  --border: #d5d7e2;
+  --border-strong: #bfc3d6;
+  --input: #7f86a8;
+  --success: #4f7f1c;
+  --success-foreground: #385f0d;
+  --warning: #a86f1b;
+  --warning-foreground: #7a4f0f;
+  --danger: #a8324a;
+  --danger-foreground: #8c4351;
+  --info: #006c86;
+  --info-foreground: #0f4b6e;
+  --chart-1: #2959aa;
+  --chart-2: #118c74;
+  --chart-3: #a8324a;
+  --chart-4: #c2612c;
+  --chart-5: #587539;
+  --chart-6: #a86f1b;
+  --chart-7: #68709a;
+  --chart-8: #7847bd;
+  --chart-9: #848cb5;
+  --chart-10: #07879d;
+  --sidebar: #f6f7fb;
+  --sidebar-foreground: #2b3150;
+  --sidebar-primary: #2959aa;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6e7ed;
+  --sidebar-accent-foreground: #2b3150;
+  --sidebar-border: #d5d7e2;
+  --inverted: #1a1b26;
+  --inverted-foreground: #c0caf5;
+  --frame: #16161e;
+  --edge: rgb(52 59 88 / 0.08);
+  --scrim: rgb(26 27 38 / 0.45);
+  --art: #16161e;
+  --art-foreground: #c0caf5;
+  --art-mark: #7aa2f7;
+}
+[data-theme="tokyo"].dark,
+[data-theme="tokyo"] .dark {
+  --primary: #7aa2f7;
+  --primary-foreground: #16161e;
+  --ring: #7aa2f7;
+  --sidebar-ring: #7aa2f7;
+  --chrome: #1a1b26;
+  --background: #16161e;
+  --foreground: #c0caf5;
+  --surface: #1a1b26;
+  --surface-subtle: #1f2335;
+  --surface-sunken: #0c0e14;
+  --ink: #c0caf5;
+  --card: #1a1b26;
+  --card-foreground: #c0caf5;
+  --popover: #1f2335;
+  --popover-foreground: #c0caf5;
+  --secondary: #24283b;
+  --secondary-foreground: #c0caf5;
+  --muted: #24283b;
+  --muted-foreground: #9aa5ce;
+  --accent: #292e42;
+  --accent-foreground: #c0caf5;
+  --destructive: #f7768e;
+  --border: #292e42;
+  --border-strong: #3b4261;
+  --input: #737aa2;
+  --success: #9ece6a;
+  --success-foreground: #9ece6a;
+  --warning: #e0af68;
+  --warning-foreground: #e0af68;
+  --danger: #f7768e;
+  --danger-foreground: #f7768e;
+  --info: #7dcfff;
+  --info-foreground: #7dcfff;
+  --chart-1: #7aa2f7;
+  --chart-2: #73daca;
+  --chart-3: #f7768e;
+  --chart-4: #ff9e64;
+  --chart-5: #9ece6a;
+  --chart-6: #e0af68;
+  --chart-7: #737aa2;
+  --chart-8: #bb9af7;
+  --chart-9: #9aa5ce;
+  --chart-10: #2ac3de;
+  --sidebar: #16161e;
+  --sidebar-foreground: #a9b1d6;
+  --sidebar-primary: #7aa2f7;
+  --sidebar-primary-foreground: #16161e;
+  --sidebar-accent: #24283b;
+  --sidebar-accent-foreground: #c0caf5;
+  --sidebar-border: #292e42;
+  --inverted: #c0caf5;
+  --inverted-foreground: #1a1b26;
+  --edge: rgb(192 202 245 / 0.08);
+  --shadow-tile: none;
+}
+[data-theme="tokyo"].dark { --frame: #0c0e14; }
+/* kakoi:end */

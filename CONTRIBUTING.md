@@ -31,7 +31,7 @@ Thanks for helping make Kakoi better. Every kind of contribution is welcome: bug
 
 ## Adding screenshots
 
-Use seeded demo data, 2x scale, WebP at quality around 82, and put them in `docs/screenshots/`. Never include real customer data, emails, phone numbers or credentials.
+Take them from the app in `demo/` (`pnpm install`, then `pnpm dev`). Use its made-up data, 2x scale, WebP at quality around 82, and put them in `docs/screenshots/`. Never include real customer data, emails, phone numbers or credentials.
 
 ## Reporting a security issue
 

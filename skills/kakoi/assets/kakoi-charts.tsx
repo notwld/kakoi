@@ -13,6 +13,7 @@
  *  - Donut / DonutBreakdown: thick ring, rounded segment ends with real gaps, hatched track, big centre figure.
  *  - RankList: round rank marks (leader in brand), pill bars on hatched tracks.
  *  - SegmentBar + SegmentMeter: a strip of rounded pieces, then rows with count, share and a pill meter.
+ *  - Heatmap: one square per day, a column per week (the GitHub contribution graph), in four steps of the brand colour.
  *  - Gauge: big % over a barcode of thin pill ticks (light brand tint -> brand).
  *  - ProgressRing, ProgressBar, Sparkline: the small inline marks, same grammar (thick ring, hatched track, haloed end dot).
  * Lines share the bars' grammar: hatched pill tracks per period, the focused one tinted in the brand colour.
@@ -20,7 +21,7 @@
  * and clamp inside the chart; the Avg pill widens the axis gutter. Checked at 390, 768 and 1440.
  * Needs: the `bg-hatch`, `bg-inverted`, `shadow-dropdown` utilities and `--primary`, `--chart-1..10` tokens.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -106,7 +107,7 @@ function Tip({ title, rows, style }: { title: string; rows: { key: string; label
 
 /**
  * Kakoi trend chart. Bars: one pill column per period on a hatched full-height track; with one series the columns are
- * dark and the focused one (the peak, or the hovered one) turns brand orange with a soft glow, a dashed average line
+ * dark and the focused one (the peak, or the hovered one) turns the brand colour with a soft glow, a dashed average line
  * runs across and its value sits in an inverted pill. Lines: a smooth line over a faint area, dashed hairline grid,
  * a haloed dot on the latest or hovered point. Tooltips are inverted cards.
  */
@@ -393,7 +394,7 @@ export function SegmentMeter({ share, color, segments = 12 }: { share: number; c
 }
 
 /** Status breakdown (Kakoi): a strip of rounded pieces, then one row per part with a dot, label, count, share and a segment meter. */
-export function SegmentBar({ parts }: { parts: { key: string; value: number; color?: string; label?: string }[] }) {
+export function SegmentBar({ parts, format = (n) => n.toLocaleString("en-US") }: { parts: { key: string; value: number; color?: string; label?: string }[]; format?: (n: number) => string }) {
   const total = parts.reduce((s, p) => s + Math.max(0, p.value), 0);
   const col = (p: { color?: string }, i: number) => p.color ?? CATEGORY_COLORS[i % CATEGORY_COLORS.length]!;
   return (
@@ -408,12 +409,73 @@ export function SegmentBar({ parts }: { parts: { key: string; value: number; col
           <li key={p.key} className="flex items-center gap-2.5 text-sm">
             <i className="size-2.5 flex-none rounded-full" style={{ background: col(p, i) }} />
             <span className="w-28 min-w-0 flex-none truncate font-medium text-muted-foreground">{p.label ?? p.key}</span>
-            <b className="w-8 flex-none text-right font-bold tabular-nums">{p.value}</b>
+            <b className="min-w-8 flex-none text-right font-bold tabular-nums">{format(p.value)}</b>
             <span className="w-10 flex-none text-right text-xs font-medium text-muted-foreground tabular-nums">{total ? `${Math.round((p.value / total) * 100)}%` : "–"}</span>
             <SegmentMeter share={total ? p.value / total : 0} color={col(p, i)} />
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ heatmap
+const HEAT = ["var(--muted)", ...[28, 52, 76, 100].map((p) => `color-mix(in oklab, var(--primary) ${p}%, var(--card))`)];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+/**
+ * Activity heatmap (Kakoi): a column per week, a square per day, stronger colour for busier days. `days` is one entry per
+ * day, oldest first, without holes (0 for an empty day). Squares never get smaller than 10px: a narrow tile shows fewer
+ * weeks and says so, instead of scrolling. Hover, or focus and use the arrow keys, for the day's value.
+ */
+export function Heatmap({ days, unit, ariaLabel, format = (n) => n.toLocaleString("en-US") }: {
+  days: { date: string; value: number }[]; unit: string; ariaLabel: string; format?: (n: number) => string;
+}) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [at, setAt] = useState<number | null>(null);
+  const GAP = 3, LEFT = 34, TOP = 22;
+  const lead = days.length ? utc(days[0]!.date).getUTCDay() : 0;                 // empty squares before the first day
+  const weeks = Math.ceil((lead + days.length) / 7);
+  const shown = Math.max(1, Math.min(weeks, Math.floor((Math.max(width, 120) - LEFT + GAP) / (10 + GAP))));
+  const pitch = Math.min(22, (Math.max(width, 120) - LEFT + GAP) / shown), cell = pitch - GAP, skip = weeks - shown;
+  const place = (i: number) => ({ col: Math.floor((lead + i) / 7) - skip, row: (lead + i) % 7 });
+  const max = Math.max(1, ...days.map((d) => d.value)), total = days.reduce((s, d) => s + d.value, 0);
+  const level = (v: number) => (v <= 0 ? 0 : Math.min(4, Math.ceil((v / max) * 4)));
+  const dayText = (iso: string) => { const d = utc(iso); return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+  // A month is named above the week that holds its 1st, unless the name would run past the edge.
+  const months = days.flatMap((d, i) => (d.date.endsWith("-01") && place(i).col >= 0 && place(i).col < shown - 1 ? [{ x: LEFT + place(i).col * pitch, text: MONTHS[+d.date.slice(5, 7) - 1]! }] : []));
+  const first = days.findIndex((_, i) => place(i).col >= 0);
+  function keys(e: KeyboardEvent) {
+    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setAt((a) => Math.max(first, Math.min(days.length - 1, (a ?? days.length - 1) + step)));
+  }
+  const tip = at === null || !days[at] ? null : { day: days[at]!, x: LEFT + place(at).col * pitch + cell / 2, y: TOP + place(at).row * pitch };
+  return (
+    <div>
+      <div ref={ref} className="relative" onPointerLeave={() => setAt(null)}>
+        <svg width="100%" height={TOP + 7 * pitch - GAP} role="img" tabIndex={0} onKeyDown={keys} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setAt(days.length - 1)} onBlur={() => setAt(null)}
+          aria-label={`${ariaLabel}: ${format(total)} ${unit} in ${days.length} days`} className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/35">
+          {width > 0 && <>
+            {months.map((m) => <text key={m.x} x={m.x} y={12} className="fill-muted-foreground text-xs font-medium">{m.text}</text>)}
+            {[1, 3, 5].map((d) => <text key={d} x={0} y={TOP + d * pitch + cell / 2} dominantBaseline="central" className="fill-muted-foreground text-xs font-medium">{DAY_NAMES[d]}</text>)}
+            {days.map((d, i) => {
+              const { col, row } = place(i);
+              return col >= 0 && <rect key={d.date} x={LEFT + col * pitch} y={TOP + row * pitch} width={cell} height={cell} rx={Math.min(4, cell * 0.28)} fill={HEAT[level(d.value)]}
+                stroke={i === at ? "var(--foreground)" : undefined} strokeWidth={1.5} onPointerEnter={() => setAt(i)} />;
+            })}
+          </>}
+        </svg>
+        {tip && <div role="status" className="pointer-events-none absolute z-20 rounded-xl bg-inverted px-3 py-2 text-xs leading-tight whitespace-nowrap text-inverted-foreground shadow-dropdown"
+          style={{ left: tip.x, top: tip.y - 8, transform: `translate(${tip.x > width * 0.75 ? "-100%" : tip.x < width * 0.25 ? "0" : "-50%"}, -100%)` }}><b className="font-bold">{format(tip.day.value)} {unit}</b> <span className="opacity-75">{dayText(tip.day.date)}</span></div>}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+        <span>{skip > 0 ? `Last ${shown} weeks` : "Last 12 months"}</span>
+        <span className="flex items-center gap-1" aria-hidden>Less{HEAT.map((c) => <i key={c} className="mx-px size-2.5 rounded-[3px]" style={{ background: c }} />)}More</span>
+      </div>
     </div>
   );
 }

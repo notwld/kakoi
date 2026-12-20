@@ -8,28 +8,26 @@ Where the code and `kakoi-rules.md` disagree, the code is described here and the
 
 ## 0. Tokens and radii these recipes rely on
 
-- `--radius` is `0.75rem`. Tailwind's scale is derived from it in `app/globals.css`:
-  `rounded-lg` = 12px, `rounded-xl` ≈ 17px, `rounded-2xl` ≈ 22px, `rounded-3xl` ≈ 26px.
-  Kakoi surfaces mostly use explicit values:
+- **Never write a raw radius, hairline, shadow or tile padding.** They are tokens, so a preset can change them:
 
-  | Value | Size | Used for |
+  | Class | Default | Used for |
   |---|---|---|
-  | `rounded-[1.25rem]` | 20px | Menus and popovers |
-  | `rounded-[1.5rem]` | 24px | View menu, phone card rows |
-  | `rounded-[1.75rem]` | 28px | Cards and dialogs |
+  | `rounded-tile` | 28px | Cards, tiles and dialogs |
+  | `rounded-tile-sm` | 24px | Tiles on phones, View menu, phone card rows, panes inside a tile |
+  | `rounded-popup` | 20px | Menus, popovers, dropdowns |
+  | `rounded-inner` | 18px | Rows and cards inside a tile |
+  | `rounded-frame` | 32px | The page panel from lg |
   | `rounded-full` | pill | Every button, tab and chip |
+  | `p-tile`, `gap-tile`, `mt-tile` | 12px | Padding in tiles and dialogs, gaps between tiles and between blocks |
+  | `border-edge` | 4% black, 6% white in dark | The hairline around a tile |
+  | `shadow-tile`, `shadow-dropdown`, `shadow-modal`, `shadow-dock`, `shadow-pinned` | | Elevation |
 
-- **Soft controls.** `bg-control`, `bg-control-hover` and `border-(--control-edge)` come from `app/globals.css` (around line 1230).
-  - `--control` is `color-mix(foreground 6%, card)` on `body` and inside any card, popover or dialog.
-  - On the bare `.kakoi-canvas` it is `var(--card)`, which is white.
-  - So a grey pill is white on the paper canvas and grey inside white cards. Always use `bg-control`, never `bg-muted`, for a resting control.
+  `--radius` is `0.75rem` (8px in the Vercel preset) and drives `rounded-lg` (12px), `rounded-xl` (about 17px, inputs and menu items) and `rounded-2xl`.
+
+- **Soft controls.** `bg-control`, `bg-control-hover` and `border-(--control-edge)`: white with a visible edge, on the canvas and inside tiles. Always use `bg-control`, never `bg-muted`, for a resting control.
 - **Inverted.** `bg-inverted text-inverted-foreground` is an ink fill: `#16181d` with white text in light mode, `#f5f4f0` with `#16181d` text in dark mode. Use it for tooltips, value pills, dark feature tiles and secondary dark buttons.
 - **Primary.** `bg-primary text-primary-foreground` is cobalt: `#1f4fe0` with white text in light mode, `#86a5ff` with `#0a1433` text in dark mode. Use it for the primary action and every "selected" state.
-- **Card shell.** Use `surfaceCard` from `lib/ui/surface.ts` (dashboard cards add `dash-card`):
-  `rounded-[1.75rem] border border-black/[0.04] bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.06)] dark:border-white/[0.06]`.
-  - The same string is pasted (with `bg-surface`) in `forms/field.tsx`, `dashboard/analytics-skeleton.tsx`, `dashboard/metric-strip.tsx`, `orders/order-detail.tsx` and the profile page.
-  - Prefer importing `surfaceCard` over pasting the string again.
-- **Shadows.** Use `--shadow-dropdown` (menus, tooltips) and `--shadow-modal` (dialogs, sheets) through `shadow-[var(--shadow-…)]`.
+- **Card shell.** One `Tile` component: `min-w-0 rounded-tile border border-edge bg-card p-tile shadow-tile max-sm:rounded-tile-sm`. Never paste the string again.
 - **Hatch.** `bg-hatch` is a 135° stripe made from `foreground 10%`, 1.5px on and 6px repeat, defined in `app/globals.css`.
 - **Page title.** Use `pageTitle` from `lib/ui/surface.ts`: `m-0 truncate text-[1.6rem] leading-8 font-medium tracking-title text-foreground`.
 
@@ -97,20 +95,19 @@ Icons inside default sizes are 16px unless a `size-*` class is given. Mark icons
 
 **InputGroup** (`components/ui/input-group.tsx`) uses the same neutral focus ring (`ring-foreground/[0.06]`). Its resting shell is still `rounded-lg border-input bg-card`; see leftovers.
 
-**SearchableSelect** (`components/ui/searchable-select.tsx`) is the single-select and multi-select used across the app.
-- **Trigger:** an `outline` Button, `w-full justify-between rounded-lg font-normal`, `h-10`. With `size="sm"` it is `h-8 px-2.5 text-xs`, the dense control for toolbars and table cells.
-- **Toolbar facet pill** (`fieldLabel="Store"`): one pill with the label inside, reading "Store: All ⌄":
-  `w-auto max-w-64 justify-start gap-1.5 rounded-full pr-3 pl-4 font-medium text-foreground`, with the label in `<span className="shrink-0 font-normal text-muted-foreground">{fieldLabel}:</span>`.
-  - The old two-box "label | value" control was removed.
-  - `MoSelectButton` in `data-table.tsx` wraps this.
-- **The search box inside the dropdown is ONE grey pill.** `ComboboxContent` forces it with:
-  `*:data-[slot=input-group]:m-1.5 *:data-[slot=input-group]:h-9 *:data-[slot=input-group]:rounded-full *:data-[slot=input-group]:border-(--control-edge) *:data-[slot=input-group]:bg-control *:data-[slot=input-group]:shadow-none`.
-  - `InputGroup` drops its focus ring inside `combobox-content` (`in-data-[slot=combobox-content]:…ring-0`).
-  - Never put a white input box inside it, and never give it a brand focus ring.
-- Props worth knowing: `placeholder` (search text, default "Search…"), `triggerPlaceholder`, `emptyText`, `action` (a pinned footer action), `fieldLabel`, `size`, `onSearch` (server search), `multiple`, and an option `hint` (muted text on the right of a row).
+**PasswordField.** An `Input` with an eye button inside it: `absolute right-0.5 size-11 rounded-full text-muted-foreground hover:text-foreground`, `aria-label` "Show password" or "Hide password", the field gets `pr-12`. Working code: `demo/src/components/ui.tsx`.
+
+**SearchableSelect** is the one dropdown used across the app, for one value or several. Working code: `demo/src/components/select.tsx` (Base UI Combobox).
+- **Trigger:** looks like an Input, `h-10 w-full rounded-xl`, with a chevron. Several values read "Blue Harbor, Fieldnote +1 more".
+- **Toolbar filter pill** (`fieldLabel="Owner"`): one pill with the label inside, "Owner: All ⌄": `h-9 rounded-full pr-3 pl-4 font-medium`, the label in `font-normal text-muted-foreground`. Never two boxes for label and value.
+- **Popup, top to bottom:** the search pill (`m-1.5 h-9 rounded-full border border-(--control-edge) bg-control`, no second focus ring), **Select all** when several values are allowed (it ticks only what the search shows), the list (scrolls on its own), then a **fixed footer**.
+- **Create new stays in the footer**, outside the scrolling list, so it is always one tap away: `+ Create new customer`. Pressing it swaps the footer for a name field with Add and Cancel. When the search finds nothing, the typed text becomes the name ("Create “Test Co”"). The new entry is selected at once; with several values the list stays open.
+- Ticks: `size-[18px] rounded-[6px]`, `bg-primary` when on. An option can carry a `hint` (muted text or a count on the right).
+- Inside a `<dialog>`, portal the popup into that dialog, or it opens behind it. Esc closes the dropdown first, then the dialog.
+- `Field` and `SelectField` share one label, hint and error style.
 
 **Combobox popup** (`components/ui/combobox.tsx`)
-- Popup: `rounded-[1.25rem] bg-popover shadow-[var(--shadow-dropdown)] ring-1 ring-border/70 duration-150 ease-out`, `sideOffset` 6.
+- Popup: `rounded-popup bg-popover shadow-dropdown ring-1 ring-border/70 duration-150 ease-out`, `sideOffset` 6.
 - List: `p-1.5`.
 - Item: `min-h-9 rounded-xl py-1.5 pl-3 cursor-pointer data-highlighted:bg-muted data-highlighted:text-foreground`.
 - The multi-select tick box is `size-4 rounded-[5px]`, filled `bg-primary` when selected.
@@ -146,17 +143,17 @@ Icons inside default sizes are 16px unless a `size-*` class is given. Mark icons
 
 ## 4. Dropdown menus and popovers
 
-All floating surfaces share one look: 20px radius, `bg-popover`, `shadow-[var(--shadow-dropdown)]`, `ring-1 ring-border/70`, `duration-150 ease-out`, a fade or zoom of 95, and a 2-unit slide from the anchor side.
+All floating surfaces share one look: 20px radius, `bg-popover`, `shadow-dropdown`, `ring-1 ring-border/70`, `duration-150 ease-out`, a fade or zoom of 95, and a 2-unit slide from the anchor side.
 
-- **DropdownMenuContent** (`components/ui/dropdown-menu.tsx`): `min-w-48 rounded-[1.25rem] p-1.5`.
+- **DropdownMenuContent** (`components/ui/dropdown-menu.tsx`): `min-w-48 rounded-popup p-1.5`.
   - Item (`itemClassName`): `min-h-10 gap-2.5 rounded-xl px-3 py-2 text-sm focus:bg-muted focus:text-foreground`, with 16px icons.
   - Destructive item: `data-[variant=destructive]:text-destructive focus:bg-destructive/10`.
   - Separator: `-mx-1.5 my-1.5 h-px bg-border/70`.
   - Radio indicator: `absolute right-2.5 text-primary`.
-- **PopoverContent** (`components/ui/popover.tsx`): `w-72 gap-2.5 rounded-[1.25rem] p-3`.
-- **Large panels** such as the View menu override to `rounded-[1.5rem] p-3`.
+- **PopoverContent** (`components/ui/popover.tsx`): `w-72 gap-2.5 rounded-popup p-3`.
+- **Large panels** such as the View menu override to `rounded-tile-sm p-3`.
 - **Closing animations hold their last frame.** `[class*="animate-out"] { --tw-animation-fill-mode: forwards; }` in `app/globals.css` stops menus, dialogs and sheets flashing back for a frame before they unmount. Keep it.
-- **Tooltip** (`components/ui/tooltip.tsx`): an inverted chip, `rounded-xl bg-inverted px-3 py-1.5 text-xs font-medium text-inverted-foreground shadow-[var(--shadow-dropdown)]`, with an inverted arrow.
+- **Tooltip** (`components/ui/tooltip.tsx`): an inverted chip, `rounded-xl bg-inverted px-3 py-1.5 text-xs font-medium text-inverted-foreground shadow-dropdown`, with an inverted arrow.
 - **HoverTip** (`components/ui/hover-tip.tsx`) explains an icon, badge or value. It is a Popover that opens on hover (open delay 120ms, close delay 80ms) and works on touch.
   - API: `tip`, `children`, `side`, `wide` (an 80-wide list preview), `label` (the accessible name for icon triggers).
   - Its narrow form is dark: `bg-foreground text-background ring-0`.
@@ -165,11 +162,11 @@ All floating surfaces share one look: 20px radius, `bg-popover`, `shadow-[var(--
 ## 5. Dialogs and sheets
 
 **Dialog** (`components/ui/dialog.tsx`)
-- Popup: `rounded-[1.75rem] bg-card p-6 shadow-[var(--shadow-modal)] ring-1 ring-border/60 sm:max-w-lg max-h-[calc(100vh-3rem)] overflow-y-auto`, with a fade and zoom-95 over 200ms.
+- Popup: `rounded-tile bg-card p-tile shadow-modal ring-1 ring-border/60 sm:max-w-lg max-h-[calc(100vh-3rem)] overflow-y-auto`, with a fade and zoom-95 over 200ms.
   - That radius is 28px. The Kakoi rules table says 24px for modals; see leftovers.
 - Overlay: `bg-black/35`.
 - **On phones it is a bottom sheet:**
-  `max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:p-5 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:ring-0`.
+  `max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(var(--space),env(safe-area-inset-bottom))] max-sm:ring-0`.
   It slides in from the bottom instead of zooming.
 - **Close button is neutral:** a ghost `icon-sm` button, `absolute top-4 right-4 rounded-full text-muted-foreground focus-visible:bg-muted focus-visible:ring-0`.
 - **Header:** `px-6 pt-6 pr-14 pb-2`, bleeding to the edges with negative margins.
@@ -179,10 +176,10 @@ All floating surfaces share one look: 20px radius, `bg-popover`, `shadow-[var(--
 - Dialogs wrap their children in `FormSurface.Provider value={false}`, so a `FormSection` inside a dialog is a plain divided block, not a card.
 
 **Sheet** (`components/ui/sheet.tsx`)
-- `bg-popover shadow-[var(--shadow-modal)]` with an ease of `cubic-bezier(0.32,0.72,0,1)` over 250ms.
-- `side="right"` is `w-[min(440px,100vw)]`. From `sm` it floats as a tile: `inset-y-2 right-2 h-[calc(100%-1rem)] rounded-[1.75rem] border border-border/60`.
+- `bg-popover shadow-modal` with an ease of `cubic-bezier(0.32,0.72,0,1)` over 250ms.
+- `side="right"` is `w-[min(440px,100vw)]`. From `sm` it floats as a tile: `inset-y-2 right-2 h-[calc(100%-1rem)] rounded-tile border border-border/60`.
 - Overlay: `bg-black/30`. The close button is ghost `icon-sm` at `top-3 right-3`.
-- Header and Footer use `p-4`.
+- Header and Footer use `p-tile`.
 - The list filter drawer (`FilterDrawer` in `data-table.tsx`) is a sheet.
   - Each filter section is a `rounded-2xl` block, `bg-muted/40` at rest and `bg-muted/70` when open.
   - It is opened by one outline "Filters" pill with a `Badge` count.
@@ -241,12 +238,21 @@ Source: `components/ui/sonner.tsx` with the CSS under `.cn-toast` in `app/global
 ## 9. Data tables
 
 Source: `components/data-table/data-table.tsx`, with `types.ts` and `use-data-table.ts` alongside. Every list page uses the one `DataTable`. Do not build ad-hoc tables for lists.
+A smaller standalone version, with the same anatomy and no server code, is `demo/src/components/data-table.tsx`.
+
+**The table in short** (what the demo ships):
+- One tile. Toolbar with the title, filter pills, Filters, View and one primary create button; pill tabs with counts; removable filter chips with Clear all.
+- The header and the first and last columns stay put while the table scrolls inside the tile. The pinned edge gets `shadow-pinned`.
+- Ticking rows swaps the toolbar for a selection bar with bulk actions.
+- View: choose columns (remembered per table), sort, download CSV.
+- A short read-only table on a dashboard (six rows, "View all") is a plain table in a `Panel`, and a list on phones.
+- Every table shows its loading, empty ("No customers found", with Clear filters) and filled state.
 
 **Anatomy, top to bottom**
 1. **Card:** `tableCardShell`, which is `surfaceCard` plus a flex column.
    - On phones the card dissolves: `max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none`.
    - The rows then become cards on the grey page.
-2. **Toolbar row:** `px-1 pt-1 pb-2 sm:px-5 sm:pt-4`, in this order:
+2. **Toolbar row:** `p-tile`, in this order:
    - the title (`pageTitle`, `h1` by default, `titleAs` for nested tables);
    - `headerControls` (facet pills; those that don't fit on one 48px line move into the Filters sheet);
    - Filters (outline pill with a count badge);
@@ -254,7 +260,7 @@ Source: `components/data-table/data-table.tsx`, with `types.ts` and `use-data-ta
    - `headerActions`;
    - the create button (`+ {createLabel}`, primary).
    - On phones the create button becomes a `h-10 rounded-full px-4` "New" next to the title.
-   - Page lists search through the **app header search** (`useSyncHeaderListSearch`). Only `state.local` tables (forms, dialogs) render their own `h-9 pl-8` search input.
+   - Page lists search through the **app search** in the shell (`useSyncHeaderListSearch`). Only `state.local` tables (forms, dialogs) render their own `h-9 pl-8` search input.
 3. **Selection bar:** replaces the toolbar while rows are ticked. It shows "N selected on this page". Grouped bulk actions become dropdowns, and more than three plain actions spill into "More actions ▾". It ends with a ghost Clear.
 4. **Tab row:** `px-0 pt-1 pb-3 sm:px-4`, with `tabsExtra` after the tabs and `tabsEnd` pushed right.
 5. **Active filter chips** (`active-filter-chips.tsx`).
@@ -267,19 +273,19 @@ Source: `components/data-table/data-table.tsx`, with `types.ts` and `use-data-ta
    - Optional `help` adds a HoverTip "?".
 8. **Rows:** `h-12 sm:h-11` with a `border-b border-border/45` divider, `hover:bg-muted/50`, and selected rows `color-mix(primary 7%, card)`.
    - Cells clip to `max-w-[18rem] truncate` and show the full text as a `title` only when cut. Set `fixed: true` for cells holding controls.
-   - Sticky columns: the checkbox column `w-11` at `left-0`. The first column or `sticky:"start"` sits at `left-11`. `actions` or `sticky:"end"` sits at `right-0` with `shadow-[-10px_0_12px_-10px_rgb(0_0_0/0.12)]`.
+   - Sticky columns: the checkbox column `w-11` at `left-0`. The first column or `sticky:"start"` sits at `left-11`. `actions` or `sticky:"end"` sits at `right-0` with `shadow-pinned`.
 9. **Refresh bar:** while reloading with rows already shown, a 2px sticky bar animates `mo-progress`. The skeleton is reserved for first load or a changed view.
-10. **Pagination footer:** `border-t border-border/45 px-4 py-3.5 sm:px-5`. On phones it is its own `rounded-[1.5rem]` tile.
+10. **Pagination footer:** `border-t border-border/45 p-tile`. On phones it is its own `rounded-tile-sm` tile.
 
 **View menu** (`TableViewMenu`)
-- Popover: `w-[min(calc(100vw-1.5rem),30rem)] rounded-[1.5rem] p-3`.
+- Popover: `w-[min(calc(100vw-1.5rem),30rem)] rounded-tile-sm p-3`.
 - Header: "View options" (`text-[15px] font-medium`) with a **Download Excel** pill:
   `h-9 rounded-full border border-(--control-edge) bg-control px-3.5 text-[13px] font-medium`.
-- **Columns** section, `rounded-[1.25rem] bg-muted/55 p-2.5`:
+- **Columns** section, `rounded-popup bg-muted/55 p-2.5`:
   - "N of M shown" at the top right.
   - A **two-column** grid (`grid-cols-1 sm:grid-cols-2 max-h-[15.5rem] overflow-y-auto gap-1`) of `MoCheck` rows.
     - Row: `min-h-10 rounded-xl px-2.5`.
-    - On: `bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]`. Off: `text-muted-foreground hover:bg-card/70`.
+    - On: `bg-card shadow-[var(--shadow-card)]`. Off: `text-muted-foreground hover:bg-card/70`.
   - Footer buttons: **Reset** (`h-9 flex-1 rounded-full border bg-card`) and **Save columns** (`h-9 flex-1 rounded-full bg-primary text-primary-foreground`).
 - **Sort by** section, same tile:
   - Sort **pills** with `role="radio"`: `h-9 rounded-full px-3.5 text-[13px] font-medium`, on `bg-primary text-primary-foreground`, off `bg-card`.
@@ -287,12 +293,12 @@ Source: `components/data-table/data-table.tsx`, with `types.ts` and `use-data-ta
     - Each half: `h-8 rounded-full` with an `ArrowUp` or `ArrowDown` icon and the `sortDirLabels` text (default "Oldest First" / "Newest First").
 
 **Phone card mode** (`PhoneRows`, below 640px through `usePhone()`)
-- Each row is `rounded-[1.5rem] bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_-14px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.04]`. Selected rows get `ring-2 ring-foreground/70`.
+- Each row is `rounded-tile-sm bg-card p-tile shadow-tile ring-1 ring-edge`. Selected rows get `ring-2 ring-foreground/70`.
 - The cards sit in a `space-y-2.5` list.
 - **Title:** `text-base font-semibold tracking-[-0.01em]`. **Subtitle:** `text-[13px] text-muted-foreground`. **Badge:** on its own line below. The MoCheck sits top right.
 - **Facts:** up to 4 remaining columns as `grid grid-cols-2 gap-2` tiles, `rounded-2xl bg-muted/60 px-3 py-2.5`, with the header in `text-[11px]` above the value in `text-[13px] font-medium`.
 - **Actions:** the action columns, right-aligned, with buttons forced to `h-9 px-4`.
-- **Loading:** five `h-36 animate-pulse rounded-[1.5rem] bg-card/70` placeholders.
+- **Loading:** five `h-36 animate-pulse rounded-tile-sm bg-card/70` placeholders.
 - **Column roles** (`MoColumn.mobile`):
   - `"title"` is the card heading. Without it, the first non-action column is used.
   - `"subtitle"` is the muted line. Without it, the next column is used.
@@ -391,14 +397,14 @@ Source: `components/forms/field.tsx`, `form-page.tsx`, `line-table.tsx`.
 
 **FormSection** (on a FormPage) is a Kakoi card with a title column:
 ```
-min-w-0 rounded-[1.75rem] border border-black/[0.04] bg-surface p-5 sm:p-7 shadow-[…card…] mt-4 first:mt-0
+min-w-0 rounded-tile border border-edge bg-surface p-tile shadow-tile mt-4 first:mt-0
 title ? xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-x-10
 ```
 - Title: `text-[15px] font-medium tracking-[-0.01em]`. Description: `text-[13px] leading-relaxed text-muted-foreground`. `headerEnd` sits under them from `xl`.
 - Fields stack with `gap-[var(--field-gap)]`, which is 1rem.
 - Inside dialogs and sheets the same component is a plain block, `border-b border-border/70 py-6`.
 
-**FormCard** is a titled card for two-column resource pages. It uses the same card shell with `p-5 sm:p-6` and stacked labels.
+**FormCard** is a titled card for two-column resource pages. It uses the same card shell with `p-tile` and stacked labels.
 
 **Field API**
 ```tsx
@@ -418,8 +424,8 @@ title ? xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-x-10
   - `FormChoiceList` with `FormChoiceRow`.
 
 **Identity card** (top of the settings profile page, `app/(app)/t/[tenantId]/settings/profile/page.tsx`)
-- A card with `flex flex-wrap items-center gap-5 p-5 sm:p-7`.
-- Logo tile: `size-20 rounded-[1.4rem] bg-muted ring-1 ring-black/[0.04] dark:bg-white`, with `<img src="/brand/emblem.webp" className="size-14 object-contain">`.
+- A card with `flex flex-wrap items-center gap-5 p-tile`.
+- Logo tile: `size-20 rounded-tile-sm bg-muted ring-1 ring-edge dark:bg-white`, with `<img src="/brand/emblem.webp" className="size-14 object-contain">`.
 - "Workspace" caption, then the name in `text-[1.6rem] font-medium tracking-[-0.03em]`.
 - Chips (`rounded-full bg-muted px-3 py-1.5 text-xs font-medium`) for timezone, currency, locale and weight unit.
 - Under it, titled `FormSection`s. List rows inside a section are `rounded-2xl bg-muted/60 px-4 py-3` with a `size-9 rounded-xl bg-card` icon tile. Status chips such as "This device" are `bg-inverted`.
@@ -460,7 +466,7 @@ loop, find every chart component (`rg -l "recharts|echarts|chart.js|<svg|Donut|G
 restyle each to the recipes below, starting with the shared ones.
 
 **Drop-in implementation.** `assets/kakoi-charts.tsx` is a dependency-free React + SVG set that matches these recipes
-(TrendChart bars/line, Donut, DonutBreakdown, RankList, SegmentBar, SegmentMeter, Gauge, Legend). Copy it in, or keep the
+(TrendChart bars/line, Donut, DonutBreakdown, RankList, SegmentBar, SegmentMeter, Heatmap, Gauge, Legend and the small marks). Copy it in, or keep the
 project's chart API and restyle the internals to the same look: change visuals only, keep props and data.
 
 **Kakoi chart checklist** (each item was missing in a restyle and had to be fixed after):
@@ -475,6 +481,7 @@ project's chart API and restyle the internals to the same look: change visuals o
 - **Status breakdowns**: a strip of separate rounded pieces (`h-2.5 gap-1`, `flex-grow` by value, min width so small parts stay visible), then rows of dot · label · count · % · 12-pill `SegmentMeter` with hatched empties.
 - **Single-% headlines**: a big bold figure over a tick gauge (thin `max-w-[5px] rounded-full` ticks filled amber → brand), not a thin half ring.
 - **Every kind, one look.** Small marks follow the same rules: completion rings are thick (≈11% of size) with a round cap on a faint track; progress bars are `h-2` pill fills on `bg-hatch` (never a thin grey bar); sparklines are a 2.5px line over a faint area with one haloed end dot (an HTML dot, so it stays round when the SVG stretches); small donuts reuse the big Donut. If a project has two chart files (e.g. a finance set), point one at the other instead of keeping two looks.
+- **Activity over a year is a heatmap** (`Heatmap`, the GitHub contribution graph): a column per week, a square per day with a 3px gap, `--muted` for an empty day and four steps of `--primary` mixed into `--card` (28, 52, 76, 100%). Month names above, Mon / Wed / Fri on the left, a Less to More key below. Squares stay 10px or larger: a narrow tile shows fewer weeks and says "Last 26 weeks" instead of scrolling. Hover or arrow keys give the day in an inverted tooltip. One hue only.
 - **Responsive, checked at 390, 768 and 1440.** Draw in measured pixels (ResizeObserver), never a stretched viewBox for text. X labels thin out from the latest point and a label is hidden when it would touch the focused one. Tooltips flip left past 60% of the width, are positioned with `transform: translateX(calc(-100% - 14px))` (not `calc(… - 100%)` in `left`, which uses the chart's width and throws the card off screen) and get a `maxWidth` so they stay inside. The Avg pill widens the axis gutter. Multi-series charts show no tooltip until hover. Donut + legend wraps under itself on phones; status rows keep the meter flexible.
 - **Empty state** sits in a pill over the plot ("No check-ins in the last 14 days"), the grid stays.
 - **Motion**: bars grow from the axis, lines draw left to right, donuts turn in, bars in lists scale from the left; all off under `prefers-reduced-motion`.
@@ -485,8 +492,10 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
 - ECharts ("evilcharts", `components/evilcharts/`) is still in the repo. Only its `ChartConfig` type is imported by the dashboard.
 - Recharts survives in `components/ui/chart.tsx` and `components/inventory/product-activity.tsx`.
 
-**Chart card.** `Panel` in `shipping-analytics.tsx` is `card` (from `analytics-skeleton.tsx`, which includes `dash-card`) with `p-5`.
-- Header: `mb-3.5 flex min-h-9 justify-between`, title `text-[1.3rem] leading-tight font-medium tracking-[-0.03em]`, an action on the right.
+**Chart row.** Three charts of different kinds side by side (`1 + 1 + 1`, for example donut, lines, status) read better than one wide chart per row; stack them below 900px of container width.
+
+**Chart card.** `Panel` in `shipping-analytics.tsx` is `card` (from `analytics-skeleton.tsx`, which includes `dash-card`) with `p-tile`.
+- Header: `mb-tile flex min-h-9 justify-between`, title `text-[1.3rem] leading-tight font-medium tracking-[-0.03em]`, an action on the right.
 - `flush` gives an edge-to-edge body for tables.
 - **Warm wash:**
   - `.dash-card` gets `background-image: var(--warm-card)`, an amber linear glow rising from the bottom edge (`rgba(255,184,88,.09)`, about half that in dark mode). Inverted cards are excluded.
@@ -518,7 +527,7 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
    - 40 ticks, `max-w-[5px] rounded-full h-[72%]`.
    - Filled ticks shade from chart-6 to chart-4. Unfilled ticks are `bg-inverted-foreground/15`.
    - The target tick is full height, with a label pill above it.
-   - The Delivery ratio card is `bg-inverted text-inverted-foreground` with a `2.75rem` figure and two `rounded-[1.1rem] bg-inverted-foreground/[0.07]` stat tiles.
+   - The Delivery ratio card is `bg-inverted text-inverted-foreground` with a `2.75rem` figure and two `rounded-inner bg-inverted-foreground/[0.07]` stat tiles.
 4. **Dot-matrix map** (`dashboard/dot-map.tsx`): geography, on a zero-dependency SVG.
    - Land is a hex grid of dots (`STEP` 15, radius 5.2, `fill foreground` at 0.1 opacity).
    - Each city is a dot sized by its value.
@@ -529,7 +538,7 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
 5. **Product rank list** (`ProductBars`): a thumbnail plus the name over a `h-1.5` hatched share bar.
    - `RankMark` is a numbered `size-5` circle in the accent colour, pinned to the thumbnail corner.
    - The trophy and medal icons used before `bbf7ee36` were replaced by these rank marks.
-6. **Class columns** (`ClassColumns`): pill columns on a `rounded-[1.25rem] bg-muted/50 p-4` tile that double as tabs (`role="tab"`).
+6. **Class columns** (`ClassColumns`): pill columns on a `rounded-popup bg-muted/50 p-4` tile that double as tabs (`role="tab"`).
    - Count chips float above each fill. The active column turns `var(--primary)` and its chip turns chart-4.
    - Phones get a 4 × 2 grid of tiles instead.
 7. **Client delivery-ratio column:** `ClientsTable` shows the ratio as a `tint()` pill (chart-5 on target, chart-4 below) and revenue as a hatched `h-2` bar.
@@ -553,12 +562,12 @@ The dashboard charts in `components/dashboard/kakoi-charts.tsx` and `shipping-an
 Source: `components/dashboard/metric-strip.tsx`.
 
 - **KpiCardGrid** shows dashboard headline figures in `grid grid-cols-2 gap-[var(--page-gap)] lg:grid-cols-4`.
-  - Card: the card shell with `p-4 sm:p-5 max-sm:rounded-[1.5rem]`. Link cards add `hover:border-foreground/15 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]`.
+  - Card: the card shell with `p-tile max-sm:rounded-tile-sm`. Link cards add `hover:border-foreground/15 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]`.
   - Header: a **round icon badge** `size-8 sm:size-9 rounded-full bg-muted text-foreground` holding an 18px icon, then the label `text-[13px] sm:text-[0.95rem] font-medium`.
   - Value: `mt-3 text-[1.15rem] min-[400px]:text-[1.3rem] sm:text-[1.85rem] font-medium tracking-[-0.04em] tabular-nums`. `tone` turns it `text-danger` or `text-warning`.
   - Delta pill: `rounded-full px-2 py-0.5 font-medium` with an arrow. Better is `bg-chart-10 text-white`, worse is `bg-chart-4 text-white`, neutral is `bg-inverted`. "vs prior period" follows, hidden on phones.
 - **MetricStrip** shows page-level figures, such as the COD stages.
-  - From `sm` it is one card (`p-2 gap-2`) of soft tiles, `rounded-[1.25rem] bg-muted/55 px-4 py-3.5`, with at most 4 columns.
+  - From `sm` it is one card (`p-2 gap-2`) of soft tiles, `rounded-popup bg-muted/55 px-4 py-3.5`, with at most 4 columns.
   - Linked tiles get `hover:bg-muted`. An `onSelect` tile marked `active` becomes `bg-primary text-primary-foreground`.
   - Figure: label `text-[13px] text-muted-foreground`, value `text-[1.45rem] font-medium tracking-[-0.035em]`, plus a detail line or a delta line.
   - On phones it is a divided list of rows.
@@ -608,7 +617,7 @@ Hugeicons is only in those 4 files today (`app-header`, `app-sidebar`, `mobile-d
   - **Fallback:** with no file, it draws an SVG wordmark in the brand's colour from `BRANDS`, an 800-weight `fontFamily="Arial"` word with an optional accent dot. Never a solid colour block.
 - `BrandName({ name, code? })` puts a small logo in front of a name in table cells: a `size-6 rounded-2xl border border-border/60 bg-white p-0.5` mark followed by the truncated name. With no file it shows the name alone.
 - The integrations catalogue (`components/integrations/integrations-catalogue.tsx`) uses `BrandLogo` in tiles:
-  - Tile: `rounded-[1.4rem] bg-muted/60 p-5`.
+  - Tile: `rounded-tile-sm bg-muted/60 p-tile`.
   - Top right: a status chip, `bg-card` with a `size-1.5` dot (`bg-chart-10` when connected).
   - Name in `text-[15px] font-medium`.
   - A primary `h-9 rounded-full px-4 text-[13px]` action link with `ArrowUpRight`.
@@ -631,12 +640,12 @@ Hugeicons is only in those 4 files today (`app-header`, `app-sidebar`, `mobile-d
 
 **Empty**
 - **Tables** (`data-table.tsx`):
-  - A `size-16 rounded-[1.4rem] bg-muted` tile with a 24px Search icon.
+  - A `size-16 rounded-tile-sm bg-muted` tile with a 24px Search icon.
   - Then `emptyTitle ?? "No {noun} found"` in `text-base font-medium`.
   - Then "Try changing the filters or search terms for this view." when filtered, else `emptyHint`.
   - Then **Clear filters** (outline) when filtered, else **+ Create** (primary), both `min-h-11 sm:min-h-8`.
   - **It is pinned to the visible part of wide tables** with `sticky left-0 flex w-[calc(100cqw-1rem)] justify-center`, using the `@container/table` scroller. Keep it that way so it never drifts off to the right.
-  - On phones the same block sits in a `rounded-[1.5rem] bg-card` tile.
+  - On phones the same block sits in a `rounded-tile-sm bg-card` tile.
 - **Chart cards:** `EmptyState` is the chart's own height (`min-h-[240px]`), centred `text-sm text-muted-foreground`, with one specific sentence ("No shipments in this range.", "Orders are not shared with your role.").
 - **Media:** a dashed drop zone (§11).
 
@@ -657,7 +666,7 @@ Hugeicons is only in those 4 files today (`app-header`, `app-sidebar`, `mobile-d
 
 ## 18. Calendars and date navigation
 
-- **The month grid is a Kakoi tile:** `rounded-[1.75rem] bg-card shadow-tile`, weekday header `text-xs font-bold uppercase tracking-[0.08em]` (weekends muted), cells `border-border/60 p-2`, the last row without a bottom border.
+- **The month grid is a Kakoi tile:** `rounded-tile bg-card shadow-tile`, weekday header `text-xs font-bold uppercase tracking-[0.08em]` (weekends muted), cells `border-border/60 p-2`, the last row without a bottom border.
 - Day numbers `font-bold text-foreground`; days outside the month fade their *content* (`[&>*]:opacity-45`), not the cell. **Today** is a `bg-primary` round number on an `bg-accent/40` cell.
 - Non-working days use `bg-hatch` (the same stripe as chart tracks), not a flat grey that looks disabled.
 - Events are `rounded-full` chips (`text-xs font-medium`, tinted by type, dashed border when pending); "+N more" is bold muted text; holidays are `rounded-full bg-warning-soft font-bold` chips. Legend swatches are pills too.
@@ -675,7 +684,7 @@ Two densities, shared by buttons, inputs, selects and search fields (design syst
 ## 18c. Disabled, tabs and filter rows
 
 - **Disabled:** solid neutral, not opacity. `btn` primary/secondary/dark/danger add `disabled:bg-muted disabled:text-muted-foreground`; ghost adds `disabled:bg-muted/60 disabled:text-muted-foreground`. Global CSS: `button[role=switch]:disabled` grey (`color-mix(var(--foreground) 16%, var(--card))`, 42% when on); `input[type=checkbox|radio]:disabled { accent-color: #a1a1aa }`. A disabled group greys its text (`text-muted-foreground`), never `opacity-60` on the whole block.
-- **Page tabs** (`Tabs`): white pill track `w-fit rounded-full border-black/[0.06] bg-card p-1 shadow-xs`, items `h-9 px-4 font-medium text-foreground/70`, open tab `bg-primary text-primary-foreground font-bold` with a soft shadow. Horizontal scroll on phones.
+- **Page tabs** (`Tabs`): white pill track `w-fit rounded-full border-edge bg-card p-1 shadow-xs`, items `h-9 px-4 font-medium text-foreground/70`, open tab `bg-primary text-primary-foreground font-bold` with a soft shadow. Horizontal scroll on phones.
 - **Filter rows:** only filter pills (`SelectFilter`, `DateRangeFilter`, `MonthFilter`, async person pill) and segmented controls. Search `rg '<Select className="h-[89]' -g '*.tsx'` and `rg 'cx\(select, "h-9 w-' -g '*.tsx'` in page toolbars and convert them.
 
 ## 19. Consistency sweep (run it on every loop, no need to ask)
@@ -684,7 +693,7 @@ After the shell and shared components are restyled, run these searches over `src
 
 | Search | Becomes |
 |---|---|
-| `rg "rounded-(lg\|xl) border border-border bg-popover" -g '*.tsx'` | popover recipe `rounded-[1.25rem] border-black/[0.05] bg-popover shadow-dropdown` |
+| `rg "rounded-(lg\|xl) border border-border bg-popover" -g '*.tsx'` | popover recipe `rounded-popup border-edge bg-popover shadow-dropdown` |
 | `rg "shadow-(lg\|xl\|2xl)\b" -g '*.tsx'` | `shadow-dropdown` (popovers), `shadow-modal` (dialogs), `shadow-tile` (tiles) |
 | `rg "animate-spin rounded-full border" -g '*.tsx'` | one `spinner` recipe (sizes xs/sm/md, `border-t-primary`); `Loading` uses it |
 | `rg "animate-pulse" -g '*.tsx'` | one skeleton look: `animate-pulse rounded-xl bg-muted` (pills for text lines) |
@@ -697,7 +706,9 @@ After the shell and shared components are restyled, run these searches over `src
 | `rg "blur-\[" -g '*.tsx'` | remove glows behind heroes and products |
 | `rg "btn\(.*\), \"[^\"]*rounded-(lg\|xl)" -g '*.tsx'` | drop the override: buttons stay pills, also on landing pages |
 | `rg "bg-white\|text-black" -g '*.tsx'` | tokens (`bg-card`, `text-foreground`) so dark mode works; paper previews excepted |
-| `rg "rounded-lg border (border-border )?p-" -g '*.tsx'` | inner panels `rounded-2xl`, tiles `rounded-[1.75rem]` |
+| `rg "rounded-\[1\.(1\|25\|5\|75)rem\]\|border-black/\[" -g '*.tsx'` | shape tokens: `rounded-tile`, `rounded-tile-sm`, `rounded-popup`, `rounded-inner`, `border-edge` |
+| `rg "#[0-9a-fA-F]{3,8}\b\|rgba?\(\|oklch\(" src -g '*.tsx' -g '*.ts'` | a token in the global stylesheet, SVG and canvas colours included |
+| `rg "rounded-lg border (border-border )?p-" -g '*.tsx'` | inner panels `rounded-2xl`, tiles `rounded-tile` |
 | `rg "<kbd className=\"rounded " -g '*.tsx'` | `rounded-md` key caps |
 | `rg "\"✓\"\|>✓<\|● " -g '*.tsx'` | icons from the icon set, not text glyphs |
 | `rg "disabled:opacity-50\|&& \"opacity-60\"" -g '*.tsx' -g '*.ts'` | solid neutral disabled states (§18c) |
@@ -711,7 +722,7 @@ Count the hits before and after and report both. A recipe that is copied by hand
 1. **Lucide is in 95 files**, including the core `components/ui/*`, `data-table/*`, `forms/form-page.tsx`, `dashboard/*` and toasts. Hugeicons is only in the 4 shell files. `RowAction.icon` and `MetricStripItem.icon` are typed `LucideIcon`.
 2. **The toast position is `top-right`** (`components/ui/sonner.tsx`), not top centre.
 3. **Radii drift from `kakoi-rules.md`:**
-   - Dialogs and cards are 28px (`rounded-[1.75rem]`); the rules say 24px for modals and 20px for cards.
+   - Dialogs and cards are 28px (`rounded-tile`); the rules say 24px for modals and 20px for cards.
    - Inputs are `rounded-xl` (about 17px); the rules say 12px.
    - The confirm dialog is `rounded-[14px]` with a raw `rgba(15,23,42,0.32)` backdrop (`components/ui/confirm-dialog.tsx`).
 4. **`InputGroup` rests at `rounded-lg border-input bg-card`**, not the `bg-control` / `--control-edge` look of `Input`. The NumberStepper, and comboboxes outside a dropdown, look slightly different from plain inputs.

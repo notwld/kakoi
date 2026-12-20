@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.1.0
+
+A new shell, one spacing value, theme presets and a demo app.
+
+Shell:
+
+- A dark frame holds the sidebar, and the page is one rounded panel beside it. Logo, search, menu, account and Appearance are in the sidebar; there is no top bar on desktop.
+- Two-level menu with folding sections and branch lines. No glow, no count badges and no line beside the whole menu.
+- Log in and sign up are tabs on one screen, with an eye button on passwords. The brand panel shows the logo in small animated characters instead of a headline.
+
+Tokens (`kakoi-tokens.css`):
+
+- `--space` (12px) is the one value for padding in tiles, gaps, page edges and margins: `p-tile`, `gap-tile`, `mt-tile`.
+- Shape is tokens too: `rounded-tile`, `rounded-tile-sm`, `rounded-popup`, `rounded-inner`, `rounded-frame`, `border-edge`, `shadow-tile`, `shadow-dock`, `shadow-pinned`.
+- Vercel and Tokyo presets through `data-theme` on `<html>`, each in light and dark.
+- Removed `--warm-wash-rail`.
+
+Components:
+
+- `Heatmap` in `kakoi-charts.tsx`: a year of activity, one square per day.
+- One dropdown for single and multiple choice, with search, Select all and a Create new button that stays at the bottom.
+- Data table recipe: pinned header and columns, bulk actions, column picker, CSV export.
+
+Also new:
+
+- `demo/`: a Next.js app built from the skill's own files. All screenshots now come from it.
+- The audit reads the theme's typeface from `--font-ui`, accepts an empty `alt` on decorative images, and gives fewer false alarms.
+- JSON prompt 2.3.0.
+- **Upgrading:** replace `kakoi-tokens.css`, then swap raw radii, hairlines and tile padding for the new classes. The consistency sweep in `standards-components.md` §19 lists the searches.
+
 ## 2.0.0
 
 The skill is now named **Kakoi** (囲い, "enclosure": every part of the screen in its own frame), with a new default palette, **Cobalt Paper**.

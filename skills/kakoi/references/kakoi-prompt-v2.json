@@ -1,6 +1,6 @@
 {
   "prompt_name": "Kakoi: Modern Enterprise UI/UX Transformation",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "role": "Act as a principal UI/UX designer, senior frontend architect, tile-based design-system specialist, responsive/mobile specialist and accessibility expert.",
   "objective": "Bring every page of the existing software to one premium, minimal, modern Kakoi look (Satoshi type, separated Kakoi tiles, soft neutrals, one action colour) that works on phones, tablets, laptops and large screens, without changing any functionality.",
   "execution_mode": "STRICT_VISUAL_TRANSFORMATION_ONLY",
@@ -181,7 +181,8 @@
     "default_theme": "light",
     "dark_theme_policy": "Style the existing dark theme if one exists. Do not introduce new theme functionality.",
     "brand_override_policy": "Existing brand colors may override the primary accent token while preserving the neutral foundation and accessibility requirements.",
-    "theme_inheritance": "All pages, modules and components must inherit the same centralized design system."
+    "theme_inheritance": "All pages, modules and components must inherit the same centralized design system.",
+    "tokens_in_one_file": "Colours, radii, hairlines, shadows, spacing and theme fonts live only in the global stylesheet. Components, SVG and canvas code use token names."
   },
   "color_system": {
     "color_distribution": {
@@ -347,7 +348,7 @@
       "#A1A1AA",
       "#10B58E"
     ],
-    "theme_presets": "default (cobalt paper), graphite, ocean, violet, sunset via data-preset; light is the default mode, dark is supported.",
+    "theme_presets": "default (Cobalt Paper), vercel and tokyo through data-theme on <html>; colour mode (light, dark, system) is the separate .dark class. Both are chosen in one Appearance dialog, saved, and applied by an inline head script before the first paint.",
     "warm_temperature_wash": {
       "purpose": "A very light amber/peach glow, like a temperature gradient, rising from the bottom and fading out going up.",
       "dashboard_canvas": "radial-gradient(140% 70% at 50% 112%, rgba(255,184,88,0.20), rgba(255,150,90,0.07) 42%, transparent 78%)",
@@ -515,18 +516,18 @@
     "inline_element_gap_px": 8,
     "icon_text_gap_px": 10,
     "component_gap_px": 12,
-    "form_field_gap_px": 16,
-    "card_grid_gap_px": 16,
-    "section_gap_px": 24,
-    "large_section_gap_px": 32,
-    "desktop_page_padding_px": 28,
-    "tablet_page_padding_px": 20,
-    "mobile_page_padding_px": 16,
-    "card_padding_px": 20,
-    "large_card_padding_px": 24,
-    "compact_card_padding_px": 16,
-    "modal_padding_px": 24,
-    "sidebar_padding_px": 16,
+    "form_field_gap_px": 12,
+    "card_grid_gap_px": 12,
+    "section_gap_px": 12,
+    "large_section_gap_px": 12,
+    "desktop_page_padding_px": 12,
+    "tablet_page_padding_px": 12,
+    "mobile_page_padding_px": 12,
+    "card_padding_px": 12,
+    "large_card_padding_px": 12,
+    "compact_card_padding_px": 12,
+    "modal_padding_px": 12,
+    "sidebar_padding_px": 12,
     "density_modes": {
       "comfortable": {
         "component_padding_px": 16,
@@ -543,6 +544,7 @@
     },
     "density_policy": "Select the appropriate visual density based on existing content. Do not add a density-switching control unless already available.",
     "rules": [
+      "One layout value, 12px (--space, p-tile, gap-tile, mt-tile), for padding in tiles, gaps between tiles, page edges and margins.",
       "Maintain consistent alignment.",
       "Use whitespace to separate logical information groups.",
       "Avoid overcrowding.",
@@ -561,10 +563,10 @@
     "triple_extra_large_px": 32,
     "full_pill_px": 9999,
     "component_mapping": {
-      "main_canvas_panel": "28px from sm (rounded-[1.75rem]), 32px from lg (rounded-[2rem]); edge to edge on phones",
-      "cards_tiles_sidebar_card": "28px (rounded-[1.75rem]) with border-black/[0.04]; KPI cards 24px on phones",
-      "modals": "28px (rounded-[1.75rem]); bottom sheet on phones",
-      "dropdowns_popovers_flyouts": "20px (rounded-[1.25rem])",
+      "main_canvas_panel": "28px from sm (rounded-tile), 32px from lg (rounded-frame); edge to edge on phones",
+      "cards_tiles_sidebar_card": "28px (rounded-tile) with border-edge; 24px on phones (rounded-tile-sm). The sidebar is not a card",
+      "modals": "28px (rounded-tile); bottom sheet on phones",
+      "dropdowns_popovers_flyouts": "20px (rounded-popup)",
       "inputs_and_menu_items": "rounded-xl (about 16.8px with --radius 0.75rem)",
       "buttons_nav_chips_search_toolbar": "pill (9999px)"
     },
@@ -624,7 +626,7 @@
     "desktop_grid_columns": 12,
     "tablet_grid_columns": 8,
     "mobile_grid_columns": 4,
-    "grid_gap_px": 16,
+    "grid_gap_px": 12,
     "content_max_width_px": 1920,
     "allow_full_width_data_views": true,
     "tile_grid": {
@@ -638,11 +640,11 @@
       "maintain_grid_alignment": true,
       "equalize_heights_when_appropriate": true,
       "prioritize_information_importance": true,
-      "principle": "Every screen is a grid of separate rounded tiles on a warm paper canvas. Sidebar, header and main area are three distinct tiles, never one flat sheet.",
+      "principle": "Every screen is a grid of separate rounded tiles on a warm paper panel, and the panel sits in a dark frame beside the sidebar. Never one flat sheet.",
       "dashboard": "Mixed tile sizes (1x1 metrics, 2x1 charts, tall lists). Charts are compact; no tile is taller than it needs to be.",
-      "gaps": "var(--page-gap) = clamp(12px, 2vw, 16px)",
-      "card_padding": "var(--card-pad) = clamp(16px, 2.5vw, 20px)",
-      "page_padding": "var(--page-pad) = clamp(12px, 2.5vw, 20px)"
+      "gaps": "12px (var(--space))",
+      "card_padding": "12px (var(--space))",
+      "page_padding": "12px (var(--space))"
     },
     "layout_rules": [
       "Retain the existing information architecture.",
@@ -660,43 +662,28 @@
   "application_shell": {
     "preserve_existing_shell_structure": true,
     "header": {
-      "height_px": 72,
-      "compact_height_px": 56,
-      "background": "var(--header-background)",
-      "padding_horizontal_px": 24,
-      "component_gap_px": 12,
-      "border_bottom": "1px solid var(--border-subtle)",
-      "search_max_width_px": 360,
+      "scope": "Below 1024px only. On desktop the sidebar holds the logo, search and account.",
+      "height_px": 64,
+      "contents": "Menu button, brand, search (a centred pill from 640px, an icon on phones), Appearance, avatar",
       "icon_button_size_px": 40,
-      "profile_avatar_size_px": 36,
-      "style": "Minimal, clean, horizontally aligned and visually balanced",
-      "preserve_existing_sticky_behavior": true,
-      "search": "Wide pill search, centred (or right), not squeezed to the left.",
-      "actions": "Notification bell, theme, account menu as icon pills."
+      "preserve_existing_sticky_behavior": true
     },
     "sidebar": {
-      "width_px": 248,
-      "compact_width_px": 216,
-      "collapsed_width_px": 72,
-      "background": "white",
-      "padding_px": 16,
-      "navigation_item_height_px": 42,
-      "navigation_item_gap_px": 4,
-      "section_gap_px": 24,
-      "label_font_size_px": 14,
-      "icon_size_px": 18,
-      "icon_text_gap_px": 12,
-      "default_text": "var(--secondary-text)",
-      "active_background": "var(--accent-primary)",
-      "active_text": "var(--accent-foreground)",
-      "active_border_radius_px": 9999,
-      "hover_background": "var(--hover-surface)",
-      "preserve_existing_collapsible_behavior": true,
-      "active_item": "cobalt pill (--primary) with --primary-foreground text",
-      "icons": "Hugeicons stroke, same weight expanded and collapsed",
-      "top_spacing": "No dead space above the logo.",
-      "collapsed_rail": "Icon-only, centred, with the warm wash.",
-      "workspace": "Shows the workspace logo."
+      "scope": "From 1024px; a drawer below",
+      "width_px": 260,
+      "collapsed_width_px": 76,
+      "background": "var(--frame): dark in light and dark mode, flat, no card, border, shadow or glow",
+      "top": "Logo, product name, collapse button, then the search pill",
+      "bottom": "Avatar, name, role and the palette button that opens Appearance",
+      "navigation": "Sections that fold, then rows, then at most one more level. Branch lines join a section to its rows; the line to the current page is drawn in the accent colour. No long line beside the menu and no count badges.",
+      "section_row_height_px": 36,
+      "navigation_item_height_px": 32,
+      "drawer_item_height_px": 44,
+      "label_font_size_px": 15,
+      "icon_size_px": 16,
+      "active_item": "--primary text on a 14% tint of it, 8px radius",
+      "collapsed_rail": "48px round icon buttons, 22px icons, solid accent circle for the current page, tooltips",
+      "preserve_existing_collapsible_behavior": true
     },
     "secondary_module_rail": {
       "apply_only_if_already_exists": true,
@@ -709,10 +696,10 @@
     },
     "main_content": {
       "background": "var(--page-background)",
-      "padding_px": 28,
-      "section_gap_px": 24,
+      "padding_px": 12,
+      "section_gap_px": 12,
       "overflow_policy": "Preserve existing scrolling behavior unless a presentation-only adjustment is required to prevent clipping.",
-      "container": ".kakoi-canvas: rounded 28/32px panel with a 1px ring, inset from the window edges on sm and up; edge to edge on phones."
+      "container": ".kakoi-canvas: one rounded panel set into the dark frame from 1024px; inset 12px from 640px; edge to edge on phones."
     },
     "page_header": {
       "title_size_px": 32,
@@ -722,11 +709,12 @@
       "actions_alignment": "Align existing page actions consistently with the heading where space permits.",
       "breadcrumbs": "Restyle existing breadcrumbs without changing their destinations."
     },
-    "layout_mode": "framed (default). Options sidebar / topnav / framed are kept.",
+    "layout_mode": "dark frame (default)",
     "mobile": {
       "navigation": "Bottom dock (Home, main list, raised New (primary create), second key list, Menu; hidden while the drawer is open) below 1024px; Menu opens the full navigation drawer.",
       "content_bottom_padding": "calc(6rem + safe-area-inset-bottom) so the dock never covers content."
-    }
+    },
+    "auth_pages": "Form tile with Log in and Sign up tabs, an eye button on passwords, Forgot password, and Terms and Privacy named below; a black panel with the logo drawn in small animated characters that scatter around the pointer, no headline."
   },
   "components": {
     "global_component_rule": "Apply these styles exclusively to components already present in the application. Component definitions are visual instructions, not requests to create functionality.",
@@ -1155,7 +1143,8 @@
       "Gridlines dashed and faint; no 3D, no heavy gradients; chart cards may carry the warm bottom wash.",
       "Tooltips use the popover surface, 12px radius, dropdown shadow.",
       "Charts read token colours at runtime so presets and dark mode follow."
-    ]
+    ],
+    "activity_heatmap": "Activity over a year: one square per day, a column per week, four steps of the accent colour, month and day labels, a Less to More key. Show fewer weeks on narrow tiles instead of scrolling."
   },
   "calendar_and_date_system": {
     "apply_only_if_calendar_or_date_components_exist": true,
@@ -1324,7 +1313,8 @@
     "edit_and_create_forms": "Grouped into titled Kakoi cards; two columns on desktop, one on phones; sticky action bar on long forms.",
     "modal_forms": "Same field styles as pages; 28px radius (rounded-[1.75rem]), no grey footer band; on phones dialogs become bottom sheets or full-height screens.",
     "date_pickers_dropdowns": "Popovers with 20px radius (rounded-[1.25rem]), card surface, Satoshi, pill trigger, consistent with selects and comboboxes.",
-    "rich_text_editor": "Full toolbar with readable (>=18px) icons in a pill toolbar, grouped controls, same border and radius as inputs."
+    "rich_text_editor": "Full toolbar with readable (>=18px) icons in a pill toolbar, grouped controls, same border and radius as inputs.",
+    "searchable_select": "One dropdown for one or several values: search, Select all, the list, and a fixed Create new button in the footer."
   },
   "overlays_and_feedback": {
     "modals": {
@@ -1942,8 +1932,6 @@
   "changelog_from_1_0_0": [
     "Typeface is now Satoshi everywhere (was Inter). Satoshi is mandatory: it is part of the Kakoi theme.",
     "Colour system replaced with the shipped reference tokens: teal action colour, neutral grey canvas, white cards, inverted #171717 active pill.",
-    "Application shell is the framed Kakoi layout: white sidebar and header sit on the canvas, the main area is its own rounded panel, so the three read as separate Kakoi tiles.",
-    "Warm 'temperature' wash added: a very light amber-to-peach glow rising from the bottom of the dashboard canvas, the collapsed sidebar rail and chart cards.",
     "Icons standardised on Hugeicons (stroke, one weight). Old lucide icons are migrated as screens are touched.",
     "Brand and provider names show their real logos (webp), never plain text.",
     "Charts are smaller and denser, in varied Kakoi grid tiles, using the chart-1..10 palette.",
@@ -1951,7 +1939,8 @@
     "Dialogs, dropdowns, date pickers, rich-text editor and edit forms follow one Kakoi style.",
     "Responsive is part of done: every page is checked at 360/390, 768, 1024, 1280 and 1440 widths, in a loop, until no page is left.",
     "Lessons from review feedback added: what made screens look 'too AI', messy or like a different template.",
-    "2.1.0: everything shipped in the reference app redesign is now the standard. Radii, toasts and charts corrected to match the shipped code; the implementation catalogue, reference assets and a leftovers backlog were added."
+    "2.1.0: everything shipped in the reference app redesign is now the standard. Radii, toasts and charts corrected to match the shipped code; the implementation catalogue, reference assets and a leftovers backlog were added.",
+    "2.3.0: dark frame shell with everything in the sidebar, one 12px spacing value, shape tokens, theme presets, heatmap, log in and sign up tabs."
   ],
   "icons_and_logos": {
     "icon_library": "Hugeicons (@hugeicons/react + @hugeicons/core-free-icons), stroke style, one stroke width.",
@@ -2011,11 +2000,10 @@
   },
   "implementation_standard": {
     "application_shell": [
-      "Framed layout by default: full-width header with brand, wide centred grey search pill ('Start searching here…', scope menu behind a filter icon at the right end), outlined icon buttons, ringed avatar with name and role; the account menu lives in the header.",
-      "White sidebar card on the paper canvas: uppercase section headings, cobalt active pill, collapse toggle on the first heading row, lighter item weight, workspace logo, no dead space at the top.",
-      "Collapsed rail: centred 48px round items with larger icons and tooltips; group flyouts stay on screen; no corner markers.",
-      "Main area is the .kakoi-canvas panel: inset and rounded from sm up, so the header, sidebar and content read as separate tiles.",
-      "Soft controls take white on the paper canvas and grey inside cards (--control)."
+      "Dark frame: an always-dark flat sidebar with logo, search, pages and account, and the page as one rounded panel beside it. No top bar on desktop.",
+      "Two-level menu with folding sections and branch lines; the line to the current page is drawn in the accent colour. No badges, no glow, no line beside the whole menu.",
+      "Collapsed rail: centred 48px round items with 22px icons and tooltips.",
+      "Appearance dialog from the palette button: colour mode and theme preset."
     ],
     "typography": [
       "Satoshi with Regular for text and Medium for titles and emphasis; larger, tighter page and card titles; role-based text sizes from @theme; semibold maps to 500."
@@ -2023,7 +2011,7 @@
     "dashboard_and_charts": [
       "Larger greeting; KPI cards with round icon badges, 2x2 grid on phones.",
       "Plain-element Kakoi charts: hatched column chart (orders performance, with the average label in its own gutter and dates centred under columns), segment meters, tick gauge (delivery ratio with status pill in the header, delivered/returned tiles, target label above the ticks), dot-matrix the country map with city glow, class column chart that doubles as the class tabs, top products with thumbnails and numbered rank marks, clients table with tinted delivery-ratio pills.",
-      "Warm amber wash rising from the bottom of the dashboard canvas, the sidebar and the dashboard chart cards (fainter in dark mode).",
+      "Optional warm amber wash rising from the bottom of the dashboard canvas and chart cards, never the sidebar.",
       "Dashboard scales for small laptops (1024-1499px) and very wide monitors (.dash-fit)."
     ],
     "data_tables": [

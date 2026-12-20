@@ -20,16 +20,19 @@
     if (items.length) report.issues.push({ rule, count: items.length, examples: items.slice(0, max) });
   };
 
+  // The theme font: Satoshi, unless a preset (html[data-theme]) sets another --font-ui, such as Geist for Vercel.
+  const themeFont = (getComputedStyle(document.documentElement).getPropertyValue("--font-ui").split(",")[0] || "Satoshi").replace(/["']/g, "").trim().toLowerCase() || "satoshi";
+
   // 1. Satoshi everywhere (body, headings, controls, tables, chart text, overlays).
   const fontTargets = document.querySelectorAll("body, h1, h2, h3, h4, p, label, button, input, select, textarea, th, td, a, [role=dialog], [role=menu], [role=listbox], .recharts-text, svg text, .ProseMirror, [contenteditable=true]");
   const badFont = [];
   fontTargets.forEach((el) => {
     if (!visible(el) && el !== document.body) return;
     const fam = getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim().toLowerCase();
-    if (fam !== "satoshi") badFont.push(`${label(el)} → ${getComputedStyle(el).fontFamily.split(",")[0]}`);
+    if (fam !== themeFont && fam !== "satoshi") badFont.push(`${label(el)} → ${getComputedStyle(el).fontFamily.split(",")[0]}`);
   });
   add("font-not-satoshi", [...new Set(badFont)]);
-  const satoshiLoaded = document.fonts ? [...document.fonts].some((f) => /satoshi/i.test(f.family) && f.status === "loaded") : null;
+  const satoshiLoaded = document.fonts && themeFont === "satoshi" ? [...document.fonts].some((f) => /satoshi/i.test(f.family) && f.status === "loaded") : null;
   if (satoshiLoaded === false) report.issues.push({ rule: "satoshi-not-loaded", count: 1, examples: ["No loaded Satoshi FontFace: check the Fontshare <link> in the root layout"] });
 
   // 2. Horizontal overflow of the page and of elements past the viewport.
@@ -115,8 +118,8 @@
     .filter((d) => parseFloat(getComputedStyle(d).borderTopLeftRadius) < 16 && !phone).map((d) => `${label(d)} radius ${getComputedStyle(d).borderTopLeftRadius}`);
   add("dialog-radius-below-kakoi", dialogs);
 
-  // 9. Images without size or alt.
-  const imgs = [...document.querySelectorAll("img")].filter(visible).filter((i) => !i.alt && i.getAttribute("role") !== "presentation").map((i) => i.src.split("/").pop());
+  // 9. Images without an alt attribute. alt="" is right for decoration, such as a logo beside its name.
+  const imgs = [...document.querySelectorAll("img")].filter(visible).filter((i) => !i.hasAttribute("alt") && i.getAttribute("role") !== "presentation").map((i) => i.src.split("/").pop());
   add("img-missing-alt", imgs);
 
   // 10. More than one breadcrumb trail visible, or the current crumb not emphasised.
@@ -137,7 +140,7 @@
   const onCanvas = canvasBg ? [...document.querySelectorAll("main h2, main h3, main dl, main table")].filter(visible)
     .filter((el) => bgOf(el) === canvasBg)
     // a group label above a grid of tiles is fine; content itself on the canvas is not
-    .filter((el) => !(/^H[23]$/.test(el.tagName) && el.closest("section, div")?.querySelector("[class*=shadow-tile], [class*='rounded-[1.75rem]'], [class*=rounded-3xl]")))
+    .filter((el) => !(/^H[23]$/.test(el.tagName) && [el.closest("section, div"), el.parentElement?.parentElement, el.closest("section")].some((box) => box && box.tagName !== "MAIN" && box.querySelector("[class*=shadow-tile], [class*='rounded-[1.75rem]'], [class*=rounded-tile], [class*=rounded-3xl]"))))
     .map(label) : [];
   add("content-on-canvas", onCanvas);
 
@@ -151,7 +154,7 @@
   const primary = document.querySelector("button[class*='bg-primary'], a[class*='bg-primary']");
   const brandHue = primary ? hueOf(getComputedStyle(primary).backgroundColor) : null;
   if (brandHue != null) {
-    const off = [...document.querySelectorAll("button, a[role=button]")].filter(visible).filter((el) => {
+    const off = [...document.querySelectorAll("button, a[role=button]")].filter(visible).filter((el) => !/\bbg-(destructive|danger|success|warning|info)/.test(el.className)).filter((el) => {
       const h = hueOf(getComputedStyle(el).backgroundColor); if (h == null) return false;
       const d = Math.min(Math.abs(h - brandHue), 360 - Math.abs(h - brandHue));
       return d > 60;

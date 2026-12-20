@@ -6,9 +6,8 @@
  *   - `body:has(.product)` (the in-app palette)        -> `:root`
  *   - `.dark body:has(.product)`                       -> `.dark`
  *   - `.mo-table-scroll`                               -> `.kakoi-table-scroll` (the old name is kept as an alias)
- *   - `#app-sidebar` (warm rail)                       -> `.kakoi-rail` (the old id is kept as an alias)
  * Dropped as reference-app-only: the landing palette, the per-font switcher blocks (Jakarta, Roboto, Montserrat, Mona),
- * the four colour presets (graphite, ocean, violet, sunset), the theme-dialog swatches, the toast, OTP and landing-glow
+ * the old colour presets, the theme-dialog swatches, the toast, OTP and landing-glow
  * rules, and the light-only `.status-*` utilities.
  *
  * HOW TO USE
@@ -22,7 +21,8 @@
  *     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
  *     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
  *   Dark mode is a `.dark` class on <html> (next-themes `attribute="class"`).
- *   Wrap the page area in `.kakoi-canvas` (section 8). Give the sidebar `.kakoi-rail` and the dashboard root `.dash-warm`.
+ *   Frame: `.app-frame` around everything, `.dark .kakoi-rail` on the desktop sidebar, `.kakoi-canvas` on the page panel.
+ *   Presets: <html data-theme="vercel"> or "tokyo" (section 15). No attribute is the default, Cobalt Paper.
  *
  * SECTIONS
  *   0. Satoshi font loading
@@ -31,13 +31,16 @@
  *   3. Brand tokens (light + dark): the only place the brand colour lives. Swap these per project.
  *   4. Neutral light tokens (:root): canvas, surfaces, text, borders, status, charts, shadows, sidebar, inverted
  *   5. Neutral dark tokens (.dark)
- *   6. Layout and motion tokens: radius, motion, spacing (--page-pad, --page-gap, --card-pad, --touch-min)
+ *   6. Layout and motion tokens: radius, motion, --touch-min
  *   7. Base layer: body type, headings, focus ring, scrollbars, cursor
  *   8. Kakoi canvas and soft controls (white with a visible edge everywhere)
  *   9. Motion: closing animations hold their last frame, view transitions, skeleton shimmer, reduced motion
  *  10. Legibility floor (min 12px desktop, 13-14px phones, 16px inputs) and touch hit areas (44px)
- *  11. Warm wash: canvas, rail and card glow, light + dark
+ *  11. Warm wash: canvas and card glow, light + dark
  *  12. Dashboard scaling for small laptops and very wide monitors
+ *  13. Space and shape: the one 12px spacing value, tile radii, frame, edges, scrim, shadows
+ *  14. Rules that use them: shadow utilities, frame, last tile grows, autofill, theme switch
+ *  15. Presets: Vercel and Tokyo, each in light and dark
  * ===================================================================================================================== */
 
 /* ---- 0. Satoshi ------------------------------------------------------------------------------------------------------
@@ -295,11 +298,6 @@
   --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
 
-  /* Fluid gutters. Use px-[var(--page-pad)], gap-[var(--page-gap)], p-[var(--card-pad)]. */
-  --page-pad: clamp(0.75rem, 2.5vw, 1.25rem);
-  --page-gap: clamp(0.75rem, 2vw, 1rem);
-  --card-pad: clamp(1rem, 2.5vw, 1.25rem);
-  --field-gap: 1rem;
   --touch-min: 2.75rem; /* 44px: WCAG 2.5.5 enhanced target */
 }
 
@@ -370,7 +368,6 @@
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--tracking-heading);
     line-height: 38px;
-    color: var(--foreground);
   }
 
   h2 {
@@ -378,7 +375,6 @@
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--tracking-body);
     line-height: 1.35;
-    color: var(--foreground);
   }
 
   h3,
@@ -386,7 +382,6 @@
     font-size: 0.875rem;
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--tracking-body);
-    color: var(--foreground);
   }
 
   a[href],
@@ -464,7 +459,7 @@ svg.lucide {
 }
 
 /* ---- 8. Kakoi canvas and soft controls -------------------------------------------------------------------------------
- * `.kakoi-canvas` is the rounded grey panel holding the sidebar card and the page. Soft controls (outline/secondary
+ * `.kakoi-canvas` is the rounded paper panel that holds the page, beside the sidebar. Soft controls (outline/secondary
  * buttons, select pills, search pill, inputs) are WHITE everywhere with a visible hairline edge. A grey control fill
  * inside white cards was tried and rejected: fields read as disabled. --control-edge uses --border-strong so the edge
  * shows on white; in dark mode --card and --border-strong come from the dark palette.
@@ -617,16 +612,14 @@ body :is(.text-caption, .text-xs) {
 
 /* ---- 11. Warm wash ---------------------------------------------------------------------------------------------------
  * A faint amber-to-peach glow rising from the bottom and fading out going up. On the dashboard canvas (`.dash-warm`
- * inside `.kakoi-canvas`), the sidebar (`.kakoi-rail`) and the dashboard chart cards (`.dash-card`). Dark mode is about
+ * inside `.kakoi-canvas`) and the dashboard chart cards (`.dash-card`), never the sidebar. Dark mode is about
  * half as strong. Never behind tables or forms; never on inverted cards. */
 :root {
   --warm-wash: radial-gradient(140% 70% at 50% 112%, rgba(255, 184, 88, 0.2), rgba(255, 150, 90, 0.07) 42%, transparent 78%);
-  --warm-wash-rail: linear-gradient(0deg, rgba(255, 184, 88, 0.19) 0%, rgba(255, 150, 90, 0.065) 32%, transparent 65%);
   --warm-card: linear-gradient(0deg, rgba(255, 184, 88, 0.09) 0%, rgba(255, 150, 90, 0.028) 40%, transparent 70%);
 }
 .dark {
   --warm-wash: radial-gradient(140% 70% at 50% 112%, rgba(255, 160, 60, 0.1), rgba(255, 120, 60, 0.04) 42%, transparent 78%);
-  --warm-wash-rail: linear-gradient(0deg, rgba(255, 160, 60, 0.1) 0%, rgba(255, 120, 60, 0.04) 32%, transparent 65%);
   --warm-card: linear-gradient(0deg, rgba(255, 160, 60, 0.06) 0%, rgba(255, 120, 60, 0.02) 40%, transparent 70%);
 }
 .kakoi-canvas:has(.dash-warm) {
@@ -635,11 +628,6 @@ body :is(.text-caption, .text-xs) {
 }
 .dash-card:not([class*="bg-inverted"]) {
   background-image: var(--warm-card);
-  background-repeat: no-repeat;
-}
-.kakoi-rail,
-#app-sidebar {
-  background-image: var(--warm-wash-rail);
   background-repeat: no-repeat;
 }
 
@@ -661,3 +649,335 @@ body :is(.text-caption, .text-xs) {
     zoom: 1.12;
   }
 }
+
+/* ---- 13. Space and shape ------------------------------------------------------------------------------------------ */
+:root {
+  /* One spacing value for the whole layout: card padding, gaps between cards, and margins. 0.75rem = p-3 = 12px.
+   * Use it as p-tile, gap-tile, mt-tile and so on. */
+  --space: 0.75rem;
+  --page-pad: var(--space);
+  --page-gap: var(--space);
+  --card-pad: var(--space);
+  --field-gap: var(--space);
+
+  --tile-radius: 1.75rem;
+  --tile-radius-sm: 1.5rem;  /* tiles on phones, panes inside a tile */
+  --popup-radius: 1.25rem;
+  --inner-radius: 1.1rem;    /* rows and cards inside a tile */
+  --frame-radius: 2rem;
+
+  --frame: #111216;          /* around the page on desktop; the sidebar sits on it and is dark in both modes */
+  --edge: rgb(0 0 0 / 0.04); /* hairline around a tile */
+  --scrim: rgb(0 0 0 / 0.35);
+  --art: #000000;            /* the sign-in picture */
+  --art-foreground: #ffffff;
+  --art-mark: #1f4fe0;
+  --shadow-tile: 0 1px 3px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.06);
+  --shadow-dock: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+  --shadow-pinned: -10px 0 12px -10px rgb(0 0 0 / 0.12);
+}
+.dark { --edge: rgb(255 255 255 / 0.06); }
+html.dark { --frame: #08090b; }
+/* --control is worked out once on <body>, so the always-dark sidebar has to set it again. */
+.kakoi-rail.dark { --control: var(--card); --control-edge: var(--border-strong); --sidebar-primary: #1f4fe0; --sidebar-primary-foreground: #ffffff; }
+
+@theme inline {
+  --spacing-tile: var(--space);
+  --radius-tile: var(--tile-radius);
+  --radius-tile-sm: var(--tile-radius-sm);
+  --radius-popup: var(--popup-radius);
+  --radius-inner: var(--inner-radius);
+  --radius-frame: var(--frame-radius);
+  --color-frame: var(--frame);
+  --color-edge: var(--edge);
+  --color-scrim: var(--scrim);
+  --color-art: var(--art);
+  --color-art-foreground: var(--art-foreground);
+  --color-art-mark: var(--art-mark);
+}
+
+/* ---- 14. Rules that use them -------------------------------------------------------------------------------------- */
+@utility shadow-dropdown { box-shadow: var(--shadow-dropdown); }
+@utility shadow-modal { box-shadow: var(--shadow-modal); }
+@utility shadow-tile { box-shadow: var(--shadow-tile); }
+@utility shadow-dock { box-shadow: var(--shadow-dock); }
+@utility shadow-pinned { box-shadow: var(--shadow-pinned); }
+
+dialog::backdrop { background: var(--scrim); }
+
+/* standards-shell 4.6: on desktop the page's last tile grows to the bottom of the canvas. */
+@media (min-width: 1024px) {
+  .app-main > :last-child:not([data-natural]):is([class*="shadow-tile"], [class*="rounded-tile"]) { flex-grow: 1; }
+  .app-frame { background: var(--frame); }
+}
+
+/* Browsers paint their own color on autofilled fields. Cover it, and keep the focus ring. */
+input:autofill { -webkit-text-fill-color: var(--foreground); caret-color: var(--foreground); box-shadow: inset 0 0 0 4rem var(--control); }
+input:autofill:focus-visible { box-shadow: inset 0 0 0 4rem var(--control), 0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent); }
+/* The password field has its own reveal button. */
+input::-ms-reveal { display: none; }
+
+/* Set for one frame while the theme changes, so every colour switches at once instead of fading at its own speed. */
+[data-switching] *, [data-switching] *::before, [data-switching] *::after { transition: none !important; }
+
+/* ---- 15. Presets --------------------------------------------------------------------------------------------------
+ * <html data-theme="…"> picks the preset and <html class="dark"> picks the mode, so the two never depend on each other.
+ * "[data-theme] .dark" covers the sidebar, which stays dark in light mode.
+ * To add one: copy a light and a dark block, then add its name to the list in your Appearance dialog. */
+
+/* Vercel: tweakcn's "vercel" preset. Its chart colours are greys plus one amber and one blue; the hues below are added so
+ * ten series stay apart, and status text is darker so it reads at 4.5:1. */
+[data-theme="vercel"] {
+  --font-ui: var(--font-geist), system-ui, sans-serif;
+  --font-ui-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.5rem;
+  --tile-radius: 0.75rem;
+  --tile-radius-sm: 0.75rem;
+  --popup-radius: 0.75rem;
+  --inner-radius: 0.5rem;
+  --frame-radius: 0.75rem;
+  --warm-wash: none;
+  --warm-card: none;
+
+  --primary: oklch(0 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0 0 0);
+  --sidebar-ring: oklch(0 0 0);
+  --chrome: oklch(1 0 0);
+  --background: oklch(0.97 0 0);
+  --foreground: oklch(0 0 0);
+  --surface: oklch(1 0 0);
+  --surface-subtle: oklch(0.985 0 0);
+  --surface-sunken: oklch(0.94 0 0);
+  --ink: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --destructive: oklch(0.55 0.2 25);
+  --border: oklch(0.92 0 0);
+  --border-strong: oklch(0.85 0 0);
+  --input: oklch(0.6 0 0);
+  --success: oklch(0.6 0.15 150);
+  --success-foreground: oklch(0.42 0.11 150);
+  --warning: oklch(0.67 0.15 70);
+  --warning-foreground: oklch(0.45 0.1 65);
+  --danger: oklch(0.63 0.19 23.03);
+  --danger-foreground: oklch(0.48 0.18 25);
+  --info: oklch(0.55 0.22 264.53);
+  --info-foreground: oklch(0.45 0.19 264);
+  --chart-1: oklch(0 0 0);
+  --chart-2: oklch(0.55 0.22 264.53);
+  --chart-3: oklch(0.52 0.2 25);
+  --chart-4: oklch(0.65 0.2 45);
+  --chart-5: oklch(0.6 0.15 150);
+  --chart-6: oklch(0.67 0.15 70);
+  --chart-7: oklch(0.56 0 0);
+  --chart-8: oklch(0.55 0.23 300);
+  --chart-9: oklch(0.65 0 0);
+  --chart-10: oklch(0.62 0.12 185);
+  --sidebar: oklch(0.99 0 0);
+  --sidebar-foreground: oklch(0 0 0);
+  --sidebar-primary: oklch(0 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-accent-foreground: oklch(0 0 0);
+  --sidebar-border: oklch(0.94 0 0);
+  --inverted: oklch(0 0 0);
+  --inverted-foreground: oklch(1 0 0);
+  --frame: oklch(0.18 0 0);
+  --edge: oklch(0.92 0 0);
+  --art-mark: oklch(0.55 0.22 264.53);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.09);
+  --shadow-tile: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+[data-theme="vercel"].dark,
+[data-theme="vercel"] .dark {
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --ring: oklch(0.72 0 0);
+  --sidebar-ring: oklch(0.72 0 0);
+  --chrome: oklch(0.14 0 0);
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --surface: oklch(0.14 0 0);
+  --surface-subtle: oklch(0.18 0 0);
+  --surface-sunken: oklch(0.1 0 0);
+  --ink: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.23 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.69 0.2 23.91);
+  --border: oklch(0.26 0 0);
+  --border-strong: oklch(0.37 0 0);
+  --input: oklch(0.56 0 0);
+  --success: oklch(0.75 0.17 150);
+  --success-foreground: oklch(0.85 0.14 150);
+  --warning: oklch(0.81 0.17 75.35);
+  --warning-foreground: oklch(0.87 0.13 80);
+  --danger: oklch(0.69 0.2 23.91);
+  --danger-foreground: oklch(0.8 0.11 22);
+  --info: oklch(0.68 0.17 258);
+  --info-foreground: oklch(0.82 0.09 255);
+  --chart-1: oklch(1 0 0);
+  --chart-2: oklch(0.62 0.19 260.84);
+  --chart-3: oklch(0.65 0.21 24);
+  --chart-4: oklch(0.74 0.17 50);
+  --chart-5: oklch(0.75 0.17 150);
+  --chart-6: oklch(0.81 0.17 75.35);
+  --chart-7: oklch(0.6 0 0);
+  --chart-8: oklch(0.7 0.18 300);
+  --chart-9: oklch(0.72 0 0);
+  --chart-10: oklch(0.78 0.13 185);
+  --sidebar: oklch(0.18 0 0);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0 0 0);
+  --sidebar-accent: oklch(0.32 0 0);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.32 0 0);
+  --inverted: oklch(1 0 0);
+  --inverted-foreground: oklch(0 0 0);
+  --edge: oklch(0.26 0 0);
+  --shadow-card: none;
+  --shadow-tile: none;
+}
+
+/* Tokyo: the Tokyo Night editor palette, "Light" for light mode and "Night" for dark (enkia/tokyo-night-vscode-theme,
+ * with its greys from folke/tokyonight.nvim). tweakcn has no Tokyo preset. The editor has no card colour in light mode,
+ * so the light surfaces are tints of its background. Light text is a step darker than
+ * the editor's #343b58, so small grey labels read at 4.5:1. */
+[data-theme="tokyo"] {
+  --warm-wash: none;
+  --warm-card: none;
+
+  --primary: #2959aa;
+  --primary-foreground: #ffffff;
+  --ring: #2959aa;
+  --sidebar-ring: #2959aa;
+  --chrome: #f6f7fb;
+  --background: #e1e2e7;
+  --foreground: #2b3150;
+  --surface: #f6f7fb;
+  --surface-subtle: #eff0f5;
+  --surface-sunken: #d5d6db;
+  --ink: #1a1b26;
+  --card: #f6f7fb;
+  --card-foreground: #2b3150;
+  --popover: #fafbfe;
+  --popover-foreground: #2b3150;
+  --secondary: #f6f7fb;
+  --secondary-foreground: #2b3150;
+  --muted: #e6e7ed;
+  --muted-foreground: #545a78;
+  --accent: #dcdee8;
+  --accent-foreground: #2b3150;
+  --destructive: #a8324a;
+  --border: #d5d7e2;
+  --border-strong: #bfc3d6;
+  --input: #7f86a8;
+  --success: #4f7f1c;
+  --success-foreground: #385f0d;
+  --warning: #a86f1b;
+  --warning-foreground: #7a4f0f;
+  --danger: #a8324a;
+  --danger-foreground: #8c4351;
+  --info: #006c86;
+  --info-foreground: #0f4b6e;
+  --chart-1: #2959aa;
+  --chart-2: #118c74;
+  --chart-3: #a8324a;
+  --chart-4: #c2612c;
+  --chart-5: #587539;
+  --chart-6: #a86f1b;
+  --chart-7: #68709a;
+  --chart-8: #7847bd;
+  --chart-9: #848cb5;
+  --chart-10: #07879d;
+  --sidebar: #f6f7fb;
+  --sidebar-foreground: #2b3150;
+  --sidebar-primary: #2959aa;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6e7ed;
+  --sidebar-accent-foreground: #2b3150;
+  --sidebar-border: #d5d7e2;
+  --inverted: #1a1b26;
+  --inverted-foreground: #c0caf5;
+  --frame: #16161e;
+  --edge: rgb(52 59 88 / 0.08);
+  --scrim: rgb(26 27 38 / 0.45);
+  --art: #16161e;
+  --art-foreground: #c0caf5;
+  --art-mark: #7aa2f7;
+}
+[data-theme="tokyo"].dark,
+[data-theme="tokyo"] .dark {
+  --primary: #7aa2f7;
+  --primary-foreground: #16161e;
+  --ring: #7aa2f7;
+  --sidebar-ring: #7aa2f7;
+  --chrome: #1a1b26;
+  --background: #16161e;
+  --foreground: #c0caf5;
+  --surface: #1a1b26;
+  --surface-subtle: #1f2335;
+  --surface-sunken: #0c0e14;
+  --ink: #c0caf5;
+  --card: #1a1b26;
+  --card-foreground: #c0caf5;
+  --popover: #1f2335;
+  --popover-foreground: #c0caf5;
+  --secondary: #24283b;
+  --secondary-foreground: #c0caf5;
+  --muted: #24283b;
+  --muted-foreground: #9aa5ce;
+  --accent: #292e42;
+  --accent-foreground: #c0caf5;
+  --destructive: #f7768e;
+  --border: #292e42;
+  --border-strong: #3b4261;
+  --input: #737aa2;
+  --success: #9ece6a;
+  --success-foreground: #9ece6a;
+  --warning: #e0af68;
+  --warning-foreground: #e0af68;
+  --danger: #f7768e;
+  --danger-foreground: #f7768e;
+  --info: #7dcfff;
+  --info-foreground: #7dcfff;
+  --chart-1: #7aa2f7;
+  --chart-2: #73daca;
+  --chart-3: #f7768e;
+  --chart-4: #ff9e64;
+  --chart-5: #9ece6a;
+  --chart-6: #e0af68;
+  --chart-7: #737aa2;
+  --chart-8: #bb9af7;
+  --chart-9: #9aa5ce;
+  --chart-10: #2ac3de;
+  --sidebar: #16161e;
+  --sidebar-foreground: #a9b1d6;
+  --sidebar-primary: #7aa2f7;
+  --sidebar-primary-foreground: #16161e;
+  --sidebar-accent: #24283b;
+  --sidebar-accent-foreground: #c0caf5;
+  --sidebar-border: #292e42;
+  --inverted: #c0caf5;
+  --inverted-foreground: #1a1b26;
+  --edge: rgb(192 202 245 / 0.08);
+  --shadow-tile: none;
+}
+[data-theme="tokyo"].dark { --frame: #0c0e14; }

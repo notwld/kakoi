@@ -1,6 +1,6 @@
 ---
 name: kakoi
-description: Kakoi, a tile-based design system for web app screens. Use it to restyle, audit or make responsive every page of an app in the Kakoi theme. The theme means Satoshi font everywhere, separated rounded Kakoi tiles on a warm paper canvas, cobalt pill actions, Hugeicons, real brand logos, compact charts and a warm bottom glow. Use it when the user mentions Kakoi, a tile grid or modular card layout, Satoshi, or asks to make all pages or screens consistent, modern or responsive (mobile, tablet, laptop), or to "work in a loop" so no page is missed. It visits every route the router defines at phone, tablet and desktop widths. On each page it audits, fixes and re-checks, and it records progress in a ledger until every page is done. Visual changes only, never functionality.
+description: Kakoi, a tile-based design system for web app screens. Use it to restyle, audit or make responsive every page of an app in the Kakoi theme. The theme means Satoshi font everywhere, separate rounded tiles on a warm paper panel inside a dark frame, one 12px spacing value, cobalt pill actions, Hugeicons, real brand logos, compact charts, and Default, Vercel and Tokyo presets in light and dark. Use it when the user mentions Kakoi, a tile grid or modular card layout, Satoshi, or asks to make all pages or screens consistent, modern or responsive (mobile, tablet, laptop), or to "work in a loop" so no page is missed. It visits every route the router defines at phone, tablet and desktop widths. On each page it audits, fixes and re-checks, and it records progress in a ledger until every page is done. Visual changes only, never functionality.
 ---
 
 # Kakoi
@@ -16,13 +16,14 @@ The Kakoi theme is not a mood board. It is the system shipped in a production Ne
 | File | What it holds | When |
 |---|---|---|
 | `references/kakoi-rules.md` | One-page checklist, plus what the reviewer rejected before | Keep open the whole run |
-| `references/standards-shell.md` | Type scale, colour use, framed shell (header, search pill, sidebar, canvas), breakpoints, mobile, motion, dark mode, with exact class strings | Before touching layout, type, colour or responsiveness |
-| `references/standards-components.md` | Buttons, inputs, searchable selects, date picker, menus, dialogs and sheets, toasts, tabs, the universal data table (with phone card mode), row actions, forms, rich-text toolbar, charts, KPI cards, icons, logos, empty and loading states, with exact class strings | Before touching any component |
+| `references/standards-shell.md` | Type scale, colour use, spacing and shape tokens, the dark-frame shell (sidebar, menu, page panel, phone bar and dock), log in and sign up, Appearance and presets, breakpoints, mobile, motion, dark mode, with exact class strings | Before touching layout, type, colour or responsiveness |
+| `references/standards-components.md` | Buttons, inputs, password field, searchable select (one or several values, fixed Create new button), date picker, menus, dialogs and sheets, toasts, tabs, the universal data table (with phone card mode), row actions, forms, rich-text toolbar, charts, KPI cards, icons, logos, empty and loading states, with exact class strings | Before touching any component |
 | `references/kakoi-prompt-v2.json` | The full spec (the enhanced JSON prompt) | For any rule not covered above |
 
 **Start from the shipped tokens instead of re-inventing them:**
-- `assets/kakoi-charts.tsx`: drop-in Kakoi charts (bars, lines, donuts, rank lists, status breakdowns, gauges, rings, progress bars, sparklines), responsive and dependency-free.
-- `assets/kakoi-tokens.css`: drop-in Tailwind v4 tokens (Satoshi, the Cobalt Paper palette in light and dark, radii, shadows, motion, spacing, Kakoi canvas, soft controls, warm wash, legibility floor, 44px touch areas, dashboard scaling). Copy it in after `@import "tailwindcss"`. Load Satoshi with the Fontshare `<link>` in the root layout, not an `@import` inside this file.
+- `assets/kakoi-charts.tsx`: drop-in Kakoi charts (bars, lines, donuts, rank lists, status breakdowns, activity heatmap, gauges, rings, progress bars, sparklines), responsive and dependency-free.
+- `assets/kakoi-tokens.css`: drop-in Tailwind v4 tokens (Satoshi, the Cobalt Paper palette in light and dark, radii, hairlines, shadows, motion, the one spacing value, page panel and frame, soft controls, warm wash, legibility floor, 44px touch areas, dashboard scaling, and the Vercel and Tokyo presets). Copy it in after `@import "tailwindcss"`. Load Satoshi with the Fontshare `<link>` in the root layout, not an `@import` inside this file.
+- `demo/` in the Kakoi repository (https://github.com/notwld/kakoi) is a running Next.js app built from these files: shell, table, dropdown, dialogs, charts, Appearance and sign in. It is not part of an installed skill, so open the repository when you want working code for a recipe.
 - The component recipes in `references/standards-components.md` (data table, dialogs, forms, charts and so on) are the reference implementation: build or restyle each component to that recipe. When a project has its own version, restyle it to match; don't swap it out wholesale if that would change behaviour.
 - **Logos:** any brand, provider, marketplace or payment name is shown with its real logo, never as plain text. Keep logos in `public/logos/` as webp, record where each came from in `public/logos/SOURCES.md`, and use only logos the project is allowed to use.
 
@@ -30,7 +31,8 @@ The Kakoi theme is not a mood board. It is the system shipped in a production Ne
 
 **Hard rules for the whole run:**
 - Change visuals only. Never touch routes, permissions, API calls, data, validation or logic. Add no features, widgets or fake data.
-- Satoshi is mandatory. A page is not done if any visible text renders in another face.
+- Satoshi is mandatory in the Default and Tokyo presets. A page is not done if any visible text renders in another face. The Vercel preset uses Geist, and the audit reads the expected face from `--font-ui`.
+- Colours, radii, hairlines, shadows and spacing come from tokens in the global stylesheet. Never write a raw value in a component, an SVG or canvas code.
 - Commit, push or open PRs only when the user says so.
 - Match the standard: same classes, radii, tokens, icons and logos as the standards files. Don't invent a new style for one page.
 - Fix the shared component before the page. One fix in `DataTable`, `Dialog` or the shell fixes many pages. Patch a single page only when the problem is really local to it.
@@ -80,9 +82,10 @@ For the page it returns:
      - `content-on-canvas`
      - `second-brand-colour`
      - `page-not-filling-viewport`
+   - Check the spacing: padding in tiles, gaps between tiles and page edges are all 12px.
    - Take a screenshot and judge it against `kakoi-rules.md`, especially the "rejected before" list. The audit cannot see design quality: tile separation, chart size, spacing, a page looking like a different template.
    - Open the page's dialogs, dropdowns, date pickers, filters and drawer, then audit and screenshot them too. Most inconsistencies hide there.
-3. **Dark mode.** Repeat the screenshot and audit at 390 and 1440.
+3. **Dark mode and presets.** Repeat the screenshot and audit at 390 and 1440 in dark mode. If the app has presets, look at each one once per shared component, in light and dark.
    - **Hierarchy check (every page, no need to ask):** is the main content on white tiles, is there exactly one breadcrumb trail with a bold current item, do state and the primary action carry colour, does a workspace page (calendar, board, chat) reach the bottom of the canvas, are filters and date navigation visible pills? (standards-shell §4.4-4.6, standards-components §18.)
    - **After each shared fix, re-run the consistency sweep** (standards-components §19) and fix new hits without asking.
 4. **Fix.** Edit the shared component or token first, then the page. Keep every prop, handler and data path unchanged.
@@ -109,6 +112,7 @@ Keep looping in the same turn. The ledger lives on disk, so a context summary or
    - `rg "from \"lucide-react\"" src` (legacy icons)
    - `rg "font-family" src --glob '!globals.css'` (components setting their own font)
    - `rg "#[0-9a-fA-F]{6}" src/components src/app --glob '*.tsx'` (raw colours)
+   - `rg "rounded-\[1\.|border-black/\[" src --glob '*.tsx'` (raw radii and hairlines: use `rounded-tile`, `rounded-popup`, `border-edge`)
 4. Run the type check and lint once more.
 5. **Report to the user:**
    - pages done out of the total
@@ -121,9 +125,10 @@ Keep looping in the same turn. The ledger lives on disk, so a context summary or
 
 The ledger and audit work on any Next.js App Router or React Router app.
 1. Copy `assets/kakoi-tokens.css` in after `@import "tailwindcss"`, and add the Fontshare Satoshi `<link>` to the root layout.
-2. Build the shell (framed header with centred search pill, white sidebar card with the cobalt active pill, collapsible rail, `.kakoi-canvas` main panel, phone dock and drawer) from `references/standards-shell.md`, keeping the project's own routes, navigation items and permissions.
+2. Build the shell (dark frame, always-dark flat sidebar with logo, search, a two-level menu and account, collapsible rail, `.kakoi-canvas` page panel, phone top bar, dock and drawer) from `references/standards-shell.md` §4, keeping the project's own routes, navigation items and permissions.
 3. Move every list onto the universal data table recipe, and every form onto card sections with a title column (`references/standards-components.md`).
-4. Add real logos for every brand the app names.
-5. Run the loop.
+4. If the app offers themes, add the Appearance dialog: colour mode (Light, Dark, System) and preset (Default, Vercel, Tokyo) as two separate choices, saved, and applied by an inline head script before the first paint (`references/standards-shell.md` §7.1).
+5. Add real logos for every brand the app names.
+6. Run the loop.
 
 A Shopify embedded app that uses Polaris keeps Polaris: there, apply only the type and spacing rules that Polaris allows.
