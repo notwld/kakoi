@@ -17,12 +17,17 @@ export const THEME_SCRIPT = `(() => {
 
 function set(attribute: "mode" | "theme", key: string, value: string) {
   const root = document.documentElement;
-  root.dataset.switching = "";
-  root.dataset[attribute] = value;
-  try { localStorage.setItem(key, value); } catch {}
-  dispatchEvent(new Event("themechange"));
-  void getComputedStyle(document.body).color; // applies the new colours while transitions are off
-  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.switching));
+  const apply = () => {
+    root.dataset.switching = "";
+    root.dataset[attribute] = value;
+    try { localStorage.setItem(key, value); } catch {}
+    dispatchEvent(new Event("themechange"));
+    void getComputedStyle(document.body).color; // applies the new colours while transitions are off
+    requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.switching));
+  };
+  // The whole page crossfades as one picture, so no part changes colour before another.
+  if ("startViewTransition" in document && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply).ready.catch(() => {}); // a quick second click skips the first fade
+  else apply();
 }
 export const setMode = (mode: string) => set("mode", "theme", mode);
 export const setPreset = (preset: string) => set("theme", "preset", preset);

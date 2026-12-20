@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { type IconSvgElement } from "@hugeicons/react";
 import { Analytics01Icon, Cancel01Icon, CursorPointer01Icon, DashboardSquare01Icon, Invoice01Icon, KanbanIcon, Login03Icon, Menu01Icon, PaintBoardIcon, PlusSignIcon, PuzzleIcon, Search01Icon, SidebarLeft01Icon, GridTableIcon } from "@hugeicons/core-free-icons";
 import { addDays, countBy, INVOICES, type Invoice } from "@/lib/data";
@@ -35,6 +35,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const search = useRef<HTMLInputElement>(null), sideSearch = useRef<HTMLInputElement>(null);
+  const main = useRef<HTMLElement>(null);
+  // The page scrolls smoothly, but a new page has to start at the top without gliding there.
+  useLayoutEffect(() => { main.current?.scrollTo({ top: 0, behavior: "instant" }); }, [path]);
   /** Desktop searches in the sidebar, smaller screens in the top bar. Only one of the two inputs is on screen. */
   function openSearch() {
     if (matchMedia("(min-width: 1024px)").matches) setRail(false); else setSearching(true);
@@ -114,13 +117,13 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className="kakoi-canvas flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background sm:mx-tile sm:mb-tile sm:rounded-tile sm:ring-1 sm:ring-border/50 lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame">
-          <main className="app-main flex min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">{children}</main>
+          <main ref={main} className="app-main flex min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">{children}</main>
         </div>
 
         {drawer ? (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <button type="button" aria-label="Close menu" className="absolute inset-0 bg-scrim" onClick={() => setDrawer(false)} />
-            <div role="dialog" aria-modal="true" aria-label="Menu" className="kakoi-rail relative h-full w-[min(16.25rem,88vw)] overflow-y-auto rounded-r-tile bg-card/80 backdrop-blur-xl pt-[max(var(--space),env(safe-area-inset-top))]">
+            <button type="button" aria-label="Close menu" className="enter-fade absolute inset-0 bg-scrim" onClick={() => setDrawer(false)} />
+            <div role="dialog" aria-modal="true" aria-label="Menu" className="enter-left kakoi-rail relative h-full w-[min(16.25rem,88vw)] overflow-y-auto rounded-r-tile bg-card/80 backdrop-blur-xl pt-[max(var(--space),env(safe-area-inset-top))]">
               <div className="mb-tile flex items-center gap-2.5 px-tile">{brand}<button autoFocus type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="ml-auto grid size-11 place-items-center rounded-full hover:bg-muted"><Icon icon={Cancel01Icon} /></button></div>
               <BranchedMenu sections={NAV} path={path} rowHeight={44} onNavigate={() => setDrawer(false)} />
             </div>

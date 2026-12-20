@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+Motion, all in `kakoi-tokens.css` and all off under reduced motion:
+
+- Smooth scrolling on the page panel (`.app-main`) as well as `<html>`.
+- A default 150ms transition on links, buttons, fields, tabs, options, menu items and table rows.
+- The tiles of a page rise and fade in when it opens. Dialogs, their scrim and the phone drawer get an entrance too: `.enter-rise`, `.enter-fade`, `.enter-left`.
+- The demo crossfades the whole page when the theme changes, and a new page starts at the top at once.
+- The component recipes and the JSON prompt (2.4.0) no longer list spacing and chart colours from the older design.
+
 ## 2.1.0
 
 A new shell, one spacing value, theme presets and a demo app.

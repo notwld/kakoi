@@ -1,6 +1,6 @@
 {
   "prompt_name": "Kakoi: Modern Enterprise UI/UX Transformation",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "role": "Act as a principal UI/UX designer, senior frontend architect, tile-based design-system specialist, responsive/mobile specialist and accessibility expert.",
   "objective": "Bring every page of the existing software to one premium, minimal, modern Kakoi look (Satoshi type, separated Kakoi tiles, soft neutrals, one action colour) that works on phones, tablets, laptops and large screens, without changing any functionality.",
   "execution_mode": "STRICT_VISUAL_TRANSFORMATION_ONLY",
@@ -1504,14 +1504,13 @@
     "enabled_for_visual_feedback": true,
     "duration_ms": {
       "instant": 0,
-      "fast": 100,
-      "normal": 160,
-      "medium": 220,
-      "slow": 300
+      "fast": 150,
+      "normal": 200,
+      "slow": 280
     },
     "easing": {
-      "standard": "cubic-bezier(0.2,0.8,0.2,1)",
-      "ease_out": "cubic-bezier(0.16,1,0.3,1)"
+      "standard": "cubic-bezier(0.4,0,0.2,1)",
+      "ease_out": "cubic-bezier(0,0,0.2,1)"
     },
     "allowed_animations": [
       "Subtle hover color transition",
@@ -1521,13 +1520,14 @@
       "Existing dropdown appearance",
       "Existing drawer appearance",
       "Existing tooltip appearance",
-      "Visual progress indicator transition"
+      "Visual progress indicator transition",
+      "One page entrance: tiles rise 8px and fade in together, 280ms, CSS only"
     ],
     "avoid": [
       "Continuous decorative animations",
       "Excessive bouncing",
       "Parallax effects",
-      "Unnecessary page entrance animations",
+      "Staggered or repeated page entrances, and entrances longer than 280ms",
       "Animations that delay user actions",
       "Layout-shifting hover effects",
       "Artificial loading delays"
@@ -1546,7 +1546,10 @@
       "Hover lifts are 1-2px or a background tint, never scale jumps.",
       "Respect prefers-reduced-motion.",
       "Scrolling: one scroll container per pane, no double scrollbars, overscroll contained."
-    ]
+    ],
+    "scrolling": "scroll-behavior: smooth on <html> and on the panel that scrolls the page, only without prefers-reduced-motion. Route changes jump to the top with behavior 'instant'. No scroll library.",
+    "default_transition": "Links, buttons, fields, tabs, options and menu items: colour, background, border, shadow and opacity, 150ms. Table rows: background.",
+    "theme_change": "Crossfade the whole page with document.startViewTransition where supported."
   },
   "responsive_design": {
     "approach": "Mobile-first and loop-verified: a page is done only when it is clean at every check width.",
@@ -1939,7 +1942,8 @@
     "Responsive is part of done: every page is checked at 360/390, 768, 1024, 1280 and 1440 widths, in a loop, until no page is left.",
     "Lessons from review feedback added: what made screens look 'too AI', messy or like a different template.",
     "2.1.0: everything shipped in the reference app redesign is now the standard. Radii, toasts and charts corrected to match the shipped code; the implementation catalogue, reference assets and a leftovers backlog were added.",
-    "2.3.0: dark frame shell with everything in the sidebar, one 12px spacing value, shape tokens, theme presets, heatmap, log in and sign up tabs."
+    "2.3.0: dark frame shell with everything in the sidebar, one 12px spacing value, shape tokens, theme presets, heatmap, log in and sign up tabs.",
+    "2.4.0: smooth scroll, default transitions, page, dialog and drawer entrances, crossfade on theme change."
   ],
   "icons_and_logos": {
     "icon_library": "Hugeicons (@hugeicons/react + @hugeicons/core-free-icons), stroke style, one stroke width.",

@@ -13,7 +13,7 @@ and a responsive audit loop that visits **every page** of your app until none is
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1F4FE0?style=flat-square" /></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin%20%2B%20skill-171717?style=flat-square&logo=anthropic&logoColor=white" />
-  <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-171717?style=flat-square" />
+  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-171717?style=flat-square" />
   <img alt="Font: Satoshi" src="https://img.shields.io/badge/font-Satoshi-171717?style=flat-square" />
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-App%20Router-000000?style=flat-square&logo=nextdotjs&logoColor=white" />
@@ -430,6 +430,8 @@ flowchart LR
 | Body | 16px phones · 15px from 768px |
 | Labels / captions | 13px / 12px, never tighter tracking |
 
+**Motion**: 150ms fades on every control, one 280ms entrance per page, smooth scrolling, and a crossfade when the theme changes. All of it stops under reduced motion.
+
 **Breakpoints**
 
 | Width | Behaviour |
@@ -444,7 +446,7 @@ Everything above ships as one drop-in file: [`skills/kakoi/assets/kakoi-tokens.c
 
 ## <img src="https://api.iconify.design/hugeicons/file-01.svg?color=%231F4FE0" width="22" align="top" /> The JSON prompt
 
-[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.3) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
+[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.4) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
 
 - `typography_system`, `color_system`, `border_radius_system`, `elevation_system`, `layout_system`
 - `application_shell`, `data_tables`, `forms_and_workflows`, `overlays_and_feedback`, `data_visualization`

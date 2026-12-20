@@ -34,7 +34,7 @@
  *   6. Layout and motion tokens: radius, motion, --touch-min
  *   7. Base layer: body type, headings, focus ring, scrollbars, cursor
  *   8. Kakoi canvas and soft controls (white with a visible edge everywhere)
- *   9. Motion: closing animations hold their last frame, view transitions, skeleton shimmer, reduced motion
+ *   9. Motion: default transitions, smooth scroll, entrances, closing animations hold their last frame, view transitions, skeleton shimmer, reduced motion
  *  10. Legibility floor (min 12px desktop, 13-14px phones, 16px inputs) and touch hit areas (44px)
  *  11. Warm wash: canvas and card glow, light + dark
  *  12. Dashboard scaling for small laptops and very wide monitors
@@ -289,7 +289,7 @@
 
 /* ---- 6. Layout and motion tokens ------------------------------------------------------------------------------------- */
 :root {
-  --radius: 0.75rem; /* rounded-lg 12px (inputs); rounded-xl 16.8px; rounded-2xl 21.6px. Tiles use rounded-[1.75rem]. */
+  --radius: 0.75rem; /* rounded-lg 12px (inputs); rounded-xl 16.8px; rounded-2xl 21.6px. Tiles use rounded-tile. */
 
   /* Motion: selective properties only, never `transition: all`. */
   --motion-fast: 150ms;
@@ -493,7 +493,38 @@ body {
   }
 }
 
-/* Same-origin navigations: soft crossfade. */
+/* Default transition for everything people press or type in. Utilities such as `transition-transform` still override it. */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]) {
+    transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+  }
+  :where(tr, td) { transition: background-color var(--motion-fast) var(--motion-ease); }
+}
+
+/* Smooth scrolling for in-page links and scripted scrolling. <html> has it from the base styles; the page itself scrolls
+ * inside .app-main, so that needs it too. With Next.js, put data-scroll-behavior="smooth" on <html> and reset .app-main
+ * with behavior "instant" on a route change, or a new page glides up from the old position. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-main { scroll-behavior: smooth; scroll-padding-block: var(--space); }
+
+  /* Entrances. The tiles of a page play theirs each time the page opens; no script needed. */
+  .app-main > *, .enter-rise { animation: enter-rise var(--motion-slow) var(--motion-ease-out) backwards; }
+  .enter-fade { animation: enter-fade var(--motion-base) var(--motion-ease-out) backwards; }
+  .enter-left { animation: enter-left var(--motion-slow) var(--motion-ease-out) backwards; }
+
+  dialog[open] { transition: opacity var(--motion-base) var(--motion-ease-out), translate var(--motion-base) var(--motion-ease-out); }
+  dialog[open]::backdrop { transition: opacity var(--motion-base) var(--motion-ease-out); }
+  @starting-style {
+    dialog[open] { opacity: 0; translate: 0 0.75rem; }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+}
+@keyframes enter-rise { from { opacity: 0; translate: 0 0.5rem; } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-left { from { translate: -100% 0; } }
+
+/* Same-origin navigations, and theme changes made through document.startViewTransition: soft crossfade. */
 @view-transition {
   navigation: auto;
 }

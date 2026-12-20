@@ -41,6 +41,7 @@ The full spec is `kakoi-prompt-v2.json` in this folder. Read the sections a fix 
 - **Toasts.** Top right, below the header (`position="top-right"`, `offset={{ top: 72 }}`), so page actions stay clickable.
 - **Charts as built.** The dashboard uses plain-element charts from `kakoi-charts.tsx` (hatched columns, segment meters, activity heatmap, tick gauge, dot-matrix map), not ECharts. Reach for a chart library only when a page needs a real time series.
 - **Lists.** One universal `DataTable`. Its toolbar has search, filters and one View menu (export, columns, sort). On phones the rows become stacked cards; columns set `mobile: title | badge | subtitle | hide`.
+- **Motion.** Controls fade in 150ms, a page's tiles rise and fade in once in 280ms, scripted scrolling is smooth, and all of it stops under reduced motion (standards-shell §6). Route changes start at the top at once.
 - **Dropdowns.** One `SearchableSelect` for one or several values: search on top, Select all, the list, and a fixed "Create new…" button at the bottom that never scrolls away.
 - **Forms.** Group fields in titled cards: two columns on desktop, one on phones, with a sticky action bar on long forms.
   - Edit dialogs use the same field styles.

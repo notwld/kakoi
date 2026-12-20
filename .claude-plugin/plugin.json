@@ -1,6 +1,6 @@
 {
   "name": "kakoi",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Kakoi: a modern tile-based design system skill for Claude Code. Satoshi type, separated rounded tiles, cobalt pill actions, real logos, compact charts, theme presets and a responsive page-by-page audit loop that misses no page.",
   "author": {
     "name": "notwld",

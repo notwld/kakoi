@@ -309,6 +309,13 @@ bg-background/90 backdrop-blur-md
   - sidebar width: 150ms
   - group open: 200ms with `ease-[var(--motion-ease)]`
   - view transitions: 280ms
+- **Default transition.** Links, buttons, fields, tabs, options and menu items fade colour, background, border, shadow and opacity over 150ms, and table rows fade their background. It is in the token file, so a new control needs no class. A `transition-*` utility replaces it.
+- **Smooth scroll.** `<html>` and `.app-main` (the page scrolls inside it) use `scroll-behavior: smooth`, for in-page links and scripted scrolling. The mouse wheel keeps the browser's own feel: no scroll library.
+  - In Next.js, set `data-scroll-behavior="smooth"` on `<html>`.
+  - On a route change, reset the panel with `scrollTo({ top: 0, behavior: "instant" })`, so a new page never glides up from the old position. Put the call inside braces in the effect: newer browsers return a promise from `scrollTo`, and React rejects an effect that returns one.
+- **Page entrance.** The tiles of a page rise 8px and fade in together over 280ms each time the page opens (`.app-main > *`, pure CSS). No stagger, and nothing waits for it. Use `.enter-rise`, `.enter-fade` and `.enter-left` (the phone drawer) elsewhere.
+- **Native dialogs** fade and rise 12px, and their scrim fades in, through `@starting-style`.
+- **Theme changes** crossfade the whole page with `document.startViewTransition`. Turn other transitions off for that moment (`data-switching`), so every colour changes at once.
 - **Never `transition-all`.** Name the properties:
   - buttons and badges: `transition-[color,background-color,border-color,box-shadow,opacity,transform]`
   - KPI links: `motion-safe:transition-[border-color,box-shadow,transform]`
