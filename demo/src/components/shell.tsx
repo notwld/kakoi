@@ -6,6 +6,7 @@ import { type IconSvgElement } from "@hugeicons/react";
 import { Analytics01Icon, Cancel01Icon, CursorPointer01Icon, DashboardSquare01Icon, Invoice01Icon, KanbanIcon, Login03Icon, Menu01Icon, PaintBoardIcon, PlusSignIcon, PuzzleIcon, Search01Icon, SidebarLeft01Icon, GridTableIcon } from "@hugeicons/core-free-icons";
 import { addDays, countBy, INVOICES, type Invoice } from "@/lib/data";
 import { Appearance } from "./appearance";
+import { HeaderActions, PageName, useNotices } from "./header";
 import { BranchedMenu, type MenuSection } from "./branched-menu";
 import { SelectField } from "./select";
 import { Button, cx, Dialog, Field, Icon, IconButton, Tip } from "./ui";
@@ -36,6 +37,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const search = useRef<HTMLInputElement>(null), sideSearch = useRef<HTMLInputElement>(null);
   const main = useRef<HTMLElement>(null);
+  const { notices, onRead } = useNotices();
+  const actions = <HeaderActions notices={notices} onRead={onRead} onAppearance={() => setTheming(true)} onOpen={(n) => { onRead([n.id]); setQuery(n.find ?? ""); router.push(n.href); }} />;
   // The page scrolls smoothly, but a new page has to start at the top without gliding there.
   useLayoutEffect(() => { main.current?.scrollTo({ top: 0, behavior: "instant" }); }, [path]);
   /** Desktop searches in the sidebar, smaller screens in the top bar. Only one of the two inputs is on screen. */
@@ -80,21 +83,21 @@ export function Shell({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ query, setQuery, invoices, setInvoices, openNew: () => setCreating(true) }}>
       <div className="app-frame fixed inset-0 flex h-dvh flex-col bg-card lg:flex-row">
         <header className="sticky top-0 z-40 flex h-[calc(4rem+env(safe-area-inset-top))] flex-none items-center gap-2 px-tile pt-[env(safe-area-inset-top)] lg:hidden">
-          <IconButton label="Open menu" icon={Menu01Icon} onClick={() => setDrawer(true)} />
-          <Link href="/" aria-label="Kakoi demo home" className="flex h-12 items-center gap-2.5 rounded-full">{brand}</Link>
+          <span className="max-sm:hidden"><IconButton label="Open menu" icon={Menu01Icon} onClick={() => setDrawer(true)} /></span>
+          <Link href="/" aria-label="Kakoi demo home" className="-mx-1 grid size-11 flex-none place-items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/35"><img src="/logo.svg" alt="" width={36} height={36} className="size-9" /></Link>
+          <PageName path={path} compact />
           <form role="search" onSubmit={submitSearch} className={cx("h-11 items-center rounded-full border border-(--control-edge) bg-control focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:relative sm:inset-auto sm:mx-auto sm:flex sm:w-full sm:max-w-[40rem] sm:flex-1", searching ? "absolute inset-x-3 top-2.5 z-30 flex" : "hidden")}>
             <Icon icon={Search01Icon} size={20} className="ml-4 text-muted-foreground" />
             <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent px-3 text-[0.95rem] outline-none focus-visible:ring-0 placeholder:text-muted-foreground" />
             {(query || searching) && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setSearching(false); }} className="mr-1 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"><Icon icon={Cancel01Icon} size={16} /></button>}
           </form>
-          <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
             <span className="sm:hidden"><IconButton label="Search" icon={Search01Icon} onClick={openSearch} /></span>
-            <IconButton label="Appearance" icon={PaintBoardIcon} onClick={() => setTheming(true)} />
-            <span aria-hidden className="grid size-10 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">AK</span>
+            {actions}
           </div>
         </header>
 
-        {/* Desktop frame: one dark sidebar holds the logo, search, pages and account, and the page is a panel beside it. */}
+        {/* Desktop frame: one dark sidebar holds the logo, search and pages. The page is a panel beside it, with its own header. */}
         <aside className={cx("dark kakoi-rail relative z-30 hidden flex-none flex-col text-foreground transition-[width] duration-150 lg:flex", rail ? "w-[76px]" : "w-[16.25rem]")}>
           <div className={cx("flex flex-none items-center gap-tile p-tile", rail && "flex-col")}>
             <Link href="/" aria-label="Kakoi demo home" className={cx("flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/35", !rail && "mr-auto")}>{rail ? <img src="/logo.svg" alt="" width={36} height={36} className="size-9" /> : brand}</Link>
@@ -110,14 +113,13 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className={cx("min-h-0 flex-1", !rail && "overflow-y-auto")}>{rail ? railNav : <BranchedMenu sections={NAV} path={path} />}</div>
-          <div className={cx("flex flex-none items-center gap-2.5 border-t border-sidebar-border p-tile", rail && "flex-col-reverse")}>
-            <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-sidebar-primary text-sm font-bold text-sidebar-primary-foreground">AK</span>
-            {!rail && <span className="mr-auto min-w-0 leading-tight"><b className="block truncate text-sm font-medium">Alex Kim</b><span className="text-xs text-muted-foreground">Product lead</span></span>}
-            <Tip label="Appearance" side="right" off={!rail}><button type="button" aria-label="Appearance" onClick={() => setTheming(true)} className={side}><Icon icon={PaintBoardIcon} size={20} /></button></Tip>
+          <div className={cx("flex-none border-t border-sidebar-border p-tile", rail && "grid place-items-center")}>
+            <Tip label="Appearance" side="right" off={!rail} className={rail ? undefined : "w-full"}><button type="button" aria-label="Appearance" onClick={() => setTheming(true)} className={rail ? side : cx(side, "!flex h-10 w-full items-center gap-2.5 px-3 text-[15px]")}><Icon icon={PaintBoardIcon} size={20} />{!rail && "Appearance"}</button></Tip>
           </div>
         </aside>
-        <div className="kakoi-canvas flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background sm:mx-tile sm:mb-tile sm:rounded-tile sm:ring-1 sm:ring-border/50 lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame">
-          <main ref={main} className="app-main flex min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">{children}</main>
+        <div className="kakoi-canvas flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background sm:mx-tile sm:mb-tile sm:rounded-tile sm:ring-1 sm:ring-border/50 lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame">
+          <header className="relative z-20 flex h-[calc(2.5rem+var(--space))] flex-none items-center justify-between gap-tile px-tile pt-tile max-lg:hidden"><PageName path={path} />{actions}</header>
+          <main ref={main} className="app-main flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">{children}</main>
         </div>
 
         {drawer ? (

@@ -13,7 +13,7 @@ and a responsive audit loop that visits **every page** of your app until none is
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1F4FE0?style=flat-square" /></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin%20%2B%20skill-171717?style=flat-square&logo=anthropic&logoColor=white" />
-  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-171717?style=flat-square" />
+  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-171717?style=flat-square" />
   <img alt="Font: Satoshi" src="https://img.shields.io/badge/font-Satoshi-171717?style=flat-square" />
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-App%20Router-000000?style=flat-square&logo=nextdotjs&logoColor=white" />
@@ -31,7 +31,7 @@ and a responsive audit loop that visits **every page** of your app until none is
   <a href="#-credits">Credits</a>
 </p>
 
-<img src="docs/screenshots/overview.webp" alt="Kakoi dashboard: dark sidebar, KPI tiles, revenue chart and donut on a paper panel" width="100%" />
+<img src="docs/screenshots/overview.webp" alt="Kakoi dashboard: dark sidebar, page header, KPI tiles, revenue chart and donut on a paper panel" width="100%" />
 
 <sub>A fictional demo workspace rendered with the Kakoi tokens. Every name and number on this page is made up. Run it yourself: see <a href="#-run-the-demo">Run the demo</a>.</sub>
 
@@ -69,7 +69,7 @@ Separate rounded tiles on a warm paper panel, with one 12px value for padding, g
 <td valign="top">
 
 <img src="https://api.iconify.design/hugeicons/sidebar-left.svg?color=%231F4FE0" width="20" align="top" /> **Dark-frame shell**<br/>
-A dark sidebar with logo, search, a two-level menu and account, and the page as one rounded panel beside it.
+A dark sidebar with logo, search and a two-level menu. Beside it one rounded page panel with its own header.
 
 </td>
 <td valign="top">
@@ -137,6 +137,15 @@ Checks run in the page itself and return JSON, so "done" means verified, not "lo
 </table>
 
 The sidebar stays dark in both modes. The page is one rounded panel, and everything on it is a tile with the same 12px inside and around it.
+
+Every page has the same header: its name on the left; light/dark, notifications and account on the right.
+
+<table>
+<tr>
+<td><img src="docs/screenshots/notifications.webp" alt="Notifications open under the bell, with unread dots and Mark all as read" /></td>
+<td><img src="docs/screenshots/account-menu.webp" alt="Account menu in dark mode with name, Appearance and Log out" /></td>
+</tr>
+</table>
 
 <details>
 <summary><b>The whole page, with three charts in a row, the activity heatmap and a table</b></summary>
@@ -446,7 +455,7 @@ Everything above ships as one drop-in file: [`skills/kakoi/assets/kakoi-tokens.c
 
 ## <img src="https://api.iconify.design/hugeicons/file-01.svg?color=%231F4FE0" width="22" align="top" /> The JSON prompt
 
-[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.4) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
+[`prompts/kakoi-prompt.json`](prompts/kakoi-prompt.json) (v2.5) is the full spec in one structured prompt. It started as a universal "enterprise UI transformation" prompt and grew with everything that redesign shipped:
 
 - `typography_system`, `color_system`, `border_radius_system`, `elevation_system`, `layout_system`
 - `application_shell`, `data_tables`, `forms_and_workflows`, `overlays_and_feedback`, `data_visualization`

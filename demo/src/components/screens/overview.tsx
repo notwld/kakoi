@@ -22,7 +22,7 @@ export function Overview() {
   return (
     <div className="@container/dash flex flex-col gap-[var(--page-gap)]">
       <div className="flex flex-col gap-tile sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="m-0 text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] sm:text-[2rem]">Good morning, Alex</h1>
+        <h2 className="m-0 text-[1.75rem] leading-tight font-medium tracking-[-0.035em] lg:text-[1.3rem] lg:tracking-[-0.03em]">Good morning, Alex</h2>
         <Button icon={PlusSignIcon} onClick={openNew} className="max-sm:hidden">New invoice</Button>
       </div>
       <div className="grid grid-cols-2 gap-[var(--page-gap)] @min-[900px]/dash:grid-cols-4">

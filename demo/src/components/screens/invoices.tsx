@@ -28,7 +28,7 @@ export function Invoices() {
     { key: "issued", label: "Issued", type: "range", input: "date", value: (r) => r.issued },
   ];
   return (
-    <DataTable title="Invoices" noun="invoices" rows={invoices} columns={COLUMNS} tabs={STATUSES} tabOf={(r) => r.status} filters={filters} defaultSort={{ by: "issued", dir: "desc" }}
+    <DataTable title="All invoices" noun="invoices" rows={invoices} columns={COLUMNS} tabs={STATUSES} tabOf={(r) => r.status} filters={filters} defaultSort={{ by: "issued", dir: "desc" }}
       search={query} searchText={(r) => `${r.id} ${r.customer} ${r.plan} ${r.owner}`} onClearSearch={() => setQuery("")} createLabel="New invoice" onCreate={openNew}
       bulkActions={[{ label: "Mark paid", onRun: markPaid }, { label: "Delete", variant: "destructive", onRun: remove }]}
       actions={(r) => (

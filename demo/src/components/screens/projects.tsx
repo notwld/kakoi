@@ -4,7 +4,7 @@ import { ArrowRight01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons
 import { ProgressBar } from "@/kakoi/kakoi-charts";
 import { STAGES, TASKS, type Stage } from "@/lib/data";
 import { useApp } from "../shell";
-import { cx, Icon, Menu, MenuItem, pageTitle, rowMenuClass, Tile } from "../ui";
+import { cx, Icon, Menu, MenuItem, rowMenuClass } from "../ui";
 
 export function Projects() {
   const { query } = useApp();
@@ -15,7 +15,6 @@ export function Projects() {
   const move = (id: string, stage: Stage) => setTasks((l) => l.map((t) => (t.id === id ? { ...t, stage } : t)));
   return (
     <>
-      <Tile className="flex-none"><h1 className={pageTitle}>Projects</h1><p className="mt-1 mb-0 text-sm text-muted-foreground">Drag a card to another column, or use its menu.</p></Tile>
       <div className="grid gap-[var(--page-gap)] sm:grid-cols-2 lg:min-h-[34rem] lg:flex-1 xl:grid-cols-4">
         {STAGES.map((s) => {
           const list = shown.filter((t) => t.stage === s.key);

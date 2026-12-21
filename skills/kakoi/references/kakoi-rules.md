@@ -14,7 +14,7 @@ The full spec is `kakoi-prompt-v2.json` in this folder. Read the sections a fix 
 - **One spacing value: 12px.** Padding in tiles, gaps between tiles, page edges and margins all use `--space` (`p-tile`, `gap-tile`, `mt-tile`). No 16, 20 or 24px layout padding.
 - **Tokens in one file only.** Colours, radii, hairlines, shadows, spacing and theme fonts sit in the global stylesheet. Components, SVG and canvas code name tokens, never values.
 - **Themes.** Colour mode (Light, Dark, System) and preset (Default, Vercel, Tokyo) are two separate choices in one Appearance dialog (standards-shell §7.1).
-- **Canvas.** The light canvas is warm paper `#F3F1EC` with white tiles (dark: `#111216` with `#1A1C21` tiles). On desktop a **dark frame** holds the sidebar, and the page is one rounded panel (`.kakoi-canvas`, 32px radius) set into it. The sidebar is dark in both modes, flat, and carries logo, search, pages and account; there is no desktop top bar (standards-shell §4).
+- **Canvas.** The light canvas is warm paper `#F3F1EC` with white tiles (dark: `#111216` with `#1A1C21` tiles). On desktop a **dark frame** holds the sidebar, and the page is one rounded panel (`.kakoi-canvas`, 32px radius) set into it. The sidebar is dark in both modes, flat, and carries logo, search and pages. The panel has a header: **page name on the left; light/dark, bell and account on the right** (standards-shell §4.2).
 - **Action colour.** Cobalt `#1F4FE0` (dark `#86A5FF` with `#0A1433` text) is the one action colour: primary buttons, the active nav item, selected states, links, focus rings and chart-1. Ink `#16181D` (`bg-inverted`) is for tooltips, value pills, dark feature tiles and secondary dark buttons.
   - **Brand-coloured variant.** When the user names a brand colour (e.g. "use orange, must"), it replaces cobalt everywhere: set `--primary`, `--primary-foreground`, `--ring`, `--sidebar-ring` and `--chart-1`, and nothing else. Pick the shade that gives white text 4.5:1 or more (orange: `#cc4a06` primary, `#ea580c` ring, `#f97316` brand/chart-1, `#fff1e6` accent with `#a83c05` text). Keep ink `#16181D` for secondary "dark" buttons. Status colours (success, warning, danger) stay as they are.
 - **Radii (as shipped in the reference app):**
@@ -73,6 +73,7 @@ The full spec is `kakoi-prompt-v2.json` in this folder. Read the sections a fix 
 
 ## What the reviewer rejected before (don't repeat)
 - **Sidebar decoration** (2.1.0): a warm or blue glow behind it, a long vertical line beside the whole menu, and count badges on rows. Keep it flat, with only the short branch lines that join a section to its rows.
+- **A page with no header** (2.3.0): the name, notifications and account have to be on every page, in the same place.
 - **Loose spacing** (2.1.0): 16 to 24px padding in cards with different gaps between them. One value, 12px, everywhere.
 - **A dropdown without multi-select or with "Create new" buried in the list** (2.1.0).
 - **A headline on the sign-in brand panel** (2.1.0): the panel shows only the animated logo.
@@ -138,7 +139,7 @@ The full spec is `kakoi-prompt-v2.json` in this folder. Read the sections a fix 
 ## Where things live (the demo app, `demo/` in the Kakoi repository)
 - **Tokens, presets and theme fonts:** `src/app/globals.css`. The part between the `kakoi` markers is copied from the skill's `kakoi-tokens.css`.
 - **Fonts and the script that sets the theme before the first paint:** `src/app/layout.tsx` and `src/lib/theme.ts`.
-- **Shell:** `src/components/shell.tsx`, the menu in `branched-menu.tsx`, the Appearance dialog in `appearance.tsx`.
+- **Shell:** `src/components/shell.tsx`, the page header in `header.tsx`, the menu in `branched-menu.tsx`, the Appearance dialog in `appearance.tsx`.
 - **Lists:** `src/components/data-table.tsx`. **Dropdown:** `select.tsx`. **Buttons, tiles, fields, dialog:** `ui.tsx`.
 - **Charts:** `src/kakoi/kakoi-charts.tsx`, copied from the skill.
 - **Screens:** `src/components/screens/`. Log in and sign up use `ascii-logo.tsx`.

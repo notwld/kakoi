@@ -76,3 +76,11 @@ export const ACTIVITY = Array.from({ length: 365 }, (_, i) => {
   const noise = (Math.sin(i * 12.9898) * 43758.5453) % 1, push = 0.55 + 0.45 * Math.sin(i / 19);
   return { date: day.toISOString().slice(0, 10), value: Math.max(0, Math.round(Math.abs(noise) * (weekend ? 5 : 21) * push - (weekend ? 2 : 1))) };
 });
+
+export type Notice = { id: string; title: string; text: string; time: string; unread: boolean; href: string; /** Fills the search on the page it opens. */ find?: string };
+export const NOTICES: Notice[] = [
+  { id: "n1", title: "Oakline Studio is overdue", text: "INV-1045 was due on Apr 18.", time: "2h ago", unread: true, href: "/invoices", find: "INV-1045" },
+  { id: "n2", title: "Northwind Labs paid", text: "$12,400 for INV-1048.", time: "5h ago", unread: true, href: "/invoices", find: "INV-1048" },
+  { id: "n3", title: "Dark mode pass is in review", text: "Atlas redesign", time: "Yesterday", unread: false, href: "/projects", find: "Dark mode pass" },
+  { id: "n4", title: "Kestrel AI paid", text: "$2,180 for INV-1046.", time: "Mar 28", unread: false, href: "/invoices", find: "INV-1046" },
+];

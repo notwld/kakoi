@@ -5,7 +5,7 @@ import { Delete02Icon, Invoice01Icon, MoreHorizontalIcon } from "@hugeicons/core
 import { customersOf, day, usd, type Customer } from "@/lib/data";
 import { DataTable, type Column, type Filter } from "../data-table";
 import { useApp } from "../shell";
-import { Badge, Icon, Menu, MenuItem, pageTitle, rowMenuClass, Segmented, Tile } from "../ui";
+import { Badge, Icon, Menu, MenuItem, rowMenuClass, Segmented, Tile } from "../ui";
 
 const STATES = ["Data", "Loading", "Empty"] as const;
 const STANDINGS = ["active", "overdue"] as const;
@@ -35,10 +35,10 @@ export function Tables() {
   return (
     <>
       <Tile className="flex flex-none flex-wrap items-center justify-between gap-tile">
-        <div><h1 className={pageTitle}>Tables</h1><p className="mt-1 mb-0 text-sm text-muted-foreground">Sort, filter, pick columns and act on many rows.</p></div>
+        <span className="text-sm text-muted-foreground">Preview the table in each state.</span>
         <Segmented label="Table state" options={STATES} value={state} onChange={setState} />
       </Tile>
-      <DataTable title="Customers" titleAs="h2" noun="customers" loading={state === "Loading"} rows={state === "Empty" ? [] : customers} columns={COLUMNS} tabs={STANDINGS} tabOf={(r) => r.standing} filters={filters} defaultSort={{ by: "billed", dir: "desc" }}
+      <DataTable title="Customers" noun="customers" loading={state === "Loading"} rows={state === "Empty" ? [] : customers} columns={COLUMNS} tabs={STANDINGS} tabOf={(r) => r.standing} filters={filters} defaultSort={{ by: "billed", dir: "desc" }}
         search={query} searchText={(r) => `${r.name} ${r.plan} ${r.owner}`} onClearSearch={() => setQuery("")} createLabel="New invoice" onCreate={openNew}
         bulkActions={[{ label: "Delete", variant: "destructive", onRun: remove }]}
         actions={(r) => (

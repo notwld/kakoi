@@ -1,7 +1,7 @@
 "use client";
 import { DonutBreakdown, Gauge, Heatmap, Legend, ProgressBar, ProgressRing, RankList, SegmentBar, Sparkline, TrendChart } from "@/kakoi/kakoi-charts";
 import { ACTIVITY, PLANS, REVENUE, SOURCES, STAGES, TASKS, TOP, usd, usdShort, YEARS } from "@/lib/data";
-import { pageTitle, Panel, Tile } from "../ui";
+import { Panel } from "../ui";
 
 const int = (n: number) => n.toLocaleString("en-US");
 
@@ -9,7 +9,6 @@ const int = (n: number) => n.toLocaleString("en-US");
 export function Charts() {
   return (
     <>
-      <Tile className="flex-none"><h1 className={pageTitle}>Charts</h1><p className="mt-1 mb-0 text-sm text-muted-foreground">Every chart the skill ships, drawn from the live file.</p></Tile>
       <div className="@container/dash grid grid-cols-1 gap-[var(--page-gap)] md:grid-cols-2 xl:grid-cols-3">
         <Panel title="Bars" className="md:col-span-2"><TrendChart kind="bars" series={[{ key: "revenue", label: "Revenue" }]} points={REVENUE.Weekly} format={usd} tickFormat={usdShort} ariaLabel="Weekly revenue" /></Panel>
         <Panel title="Gauge"><Gauge value={72} label="Quarterly goal" sub="8 points to target" /></Panel>

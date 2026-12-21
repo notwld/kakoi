@@ -1,6 +1,6 @@
 {
   "prompt_name": "Kakoi: Modern Enterprise UI/UX Transformation",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "role": "Act as a principal UI/UX designer, senior frontend architect, tile-based design-system specialist, responsive/mobile specialist and accessibility expert.",
   "objective": "Bring every page of the existing software to one premium, minimal, modern Kakoi look (Satoshi type, separated Kakoi tiles, soft neutrals, one action colour) that works on phones, tablets, laptops and large screens, without changing any functionality.",
   "execution_mode": "STRICT_VISUAL_TRANSFORMATION_ONLY",
@@ -660,10 +660,21 @@
   "application_shell": {
     "preserve_existing_shell_structure": true,
     "header": {
-      "scope": "Below 1024px only. On desktop the sidebar holds the logo, search and account.",
-      "height_px": 64,
-      "contents": "Menu button, brand, search (a centred pill from 640px, an icon on phones), Appearance, avatar",
-      "icon_button_size_px": 40,
+      "scope": "Every width. From 1024px it is the top row of the page panel and does not scroll; below that it is the bar at the top of the screen.",
+      "left": "Page name: the only h1 of the page, 25.6px medium, with one optional muted line under it. On phones and tablets the logo comes first and the name is 16 to 17.6px. Pages never repeat their name below.",
+      "right": "Light/dark toggle, notification bell, account avatar, in this order",
+      "theme_toggle": "One button: moon in light mode, sun in dark mode, named by what it does. System and the presets stay in the Appearance dialog.",
+      "notifications": "Bell with a small red dot while something is unread, never a number. Popover 368px wide with Mark all as read and rows of unread dot, title, one muted line and time. Pressing a row marks it as read and opens its record.",
+      "account": "Round avatar, photo or initials. Menu with name, email, Appearance and Log out. Only link to pages that exist. The account is not repeated in the sidebar.",
+      "height_px": {
+        "desktop": 52,
+        "below_1024": 64
+      },
+      "search": "In the sidebar on desktop; in the bar below 1024px (a pill from 640px, an icon on phones)",
+      "icon_button_size_px": {
+        "desktop": 40,
+        "below_1024": 44
+      },
       "preserve_existing_sticky_behavior": true
     },
     "sidebar": {
@@ -672,7 +683,7 @@
       "collapsed_width_px": 76,
       "background": "var(--frame): dark in light and dark mode, flat, no card, border, shadow or glow",
       "top": "Logo, product name, collapse button, then the search pill",
-      "bottom": "Avatar, name, role and the palette button that opens Appearance",
+      "bottom": "One row with a palette icon that opens Appearance",
       "navigation": "Sections that fold, then rows, then at most one more level. Branch lines join a section to its rows; the line to the current page is drawn in the accent colour. No long line beside the menu and no count badges.",
       "section_row_height_px": 36,
       "navigation_item_height_px": 32,
@@ -700,7 +711,7 @@
       "container": ".kakoi-canvas: one rounded panel set into the dark frame from 1024px; inset 12px from 640px; edge to edge on phones."
     },
     "page_header": {
-      "title_size_px": 32,
+      "title_size_px": 25.6,
       "subtitle_size_px": 14,
       "title_subtitle_gap_px": 6,
       "bottom_gap_px": 12,
@@ -1943,7 +1954,8 @@
     "Lessons from review feedback added: what made screens look 'too AI', messy or like a different template.",
     "2.1.0: everything shipped in the reference app redesign is now the standard. Radii, toasts and charts corrected to match the shipped code; the implementation catalogue, reference assets and a leftovers backlog were added.",
     "2.3.0: dark frame shell with everything in the sidebar, one 12px spacing value, shape tokens, theme presets, heatmap, log in and sign up tabs.",
-    "2.4.0: smooth scroll, default transitions, page, dialog and drawer entrances, crossfade on theme change."
+    "2.4.0: smooth scroll, default transitions, page, dialog and drawer entrances, crossfade on theme change.",
+    "2.5.0: header on every page with page name, light/dark toggle, notifications and account menu."
   ],
   "icons_and_logos": {
     "icon_library": "Hugeicons (@hugeicons/react + @hugeicons/core-free-icons), stroke style, one stroke width.",
@@ -2006,7 +2018,8 @@
   },
   "implementation_standard": {
     "application_shell": [
-      "Dark frame: an always-dark flat sidebar with logo, search, pages and account, and the page as one rounded panel beside it. No top bar on desktop.",
+      "Dark frame: an always-dark flat sidebar with logo, search and pages, and the page as one rounded panel beside it.",
+      "Header in the panel: page name on the left; light/dark, notifications and account on the right. Same controls in the phone bar.",
       "Two-level menu with folding sections and branch lines; the line to the current page is drawn in the accent colour. No badges, no glow, no line beside the whole menu.",
       "Collapsed rail: centred 48px round items with 22px icons and tooltips.",
       "Appearance dialog from the palette button: colour mode and theme preset."

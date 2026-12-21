@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Copy01Icon, Delete02Icon, Download04Icon, MoreHorizontalIcon, PencilEdit02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { countBy, INVOICES } from "@/lib/data";
 import { SearchableSelect, SelectField, type Option } from "../select";
-import { Badge, Button, Check, Dialog, Field, IconButton, Menu, MenuItem, pageTitle, Panel, Segmented, Switch, Tile } from "../ui";
+import { Badge, Button, Check, Dialog, Field, IconButton, Menu, MenuItem, Panel, Segmented, Switch } from "../ui";
 
 const PEOPLE = countBy(INVOICES, (i) => i.owner), CUSTOMERS = countBy(INVOICES, (i) => i.customer);
 
@@ -24,7 +24,6 @@ export function Components() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tile className="flex-none"><h1 className={pageTitle}>Components</h1><p className="mt-1 mb-0 text-sm text-muted-foreground">Buttons, fields and states built from the skill&apos;s recipes.</p></Tile>
       <div className="grid grid-cols-1 gap-[var(--page-gap)] md:grid-cols-2 xl:grid-cols-3">
         <Panel title="Colors" className="md:col-span-2 xl:col-span-3"><ul className="m-0 grid list-none grid-cols-2 gap-tile p-0 sm:grid-cols-5 xl:grid-cols-10">{SWATCHES.map((s) => <li key={s} className="text-sm font-medium"><span className="mb-1.5 block h-14 rounded-2xl border border-border-strong" style={{ background: `var(--${s})` }} /><span className="capitalize">{s}</span></li>)}</ul></Panel>
         <Panel title="Searchable dropdown" className="md:col-span-2 xl:col-span-3"><div className="grid gap-tile md:grid-cols-3">

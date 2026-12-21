@@ -16,7 +16,7 @@ The Kakoi theme is not a mood board. It is the system shipped in a production Ne
 | File | What it holds | When |
 |---|---|---|
 | `references/kakoi-rules.md` | One-page checklist, plus what the reviewer rejected before | Keep open the whole run |
-| `references/standards-shell.md` | Type scale, colour use, spacing and shape tokens, the dark-frame shell (sidebar, menu, page panel, phone bar and dock), log in and sign up, Appearance and presets, breakpoints, mobile, motion, dark mode, with exact class strings | Before touching layout, type, colour or responsiveness |
+| `references/standards-shell.md` | Type scale, colour use, spacing and shape tokens, the dark-frame shell (sidebar, menu, page panel, header with notifications and account, phone bar and dock), log in and sign up, Appearance and presets, breakpoints, mobile, motion, dark mode, with exact class strings | Before touching layout, type, colour or responsiveness |
 | `references/standards-components.md` | Buttons, inputs, password field, searchable select (one or several values, fixed Create new button), date picker, menus, dialogs and sheets, toasts, tabs, the universal data table (with phone card mode), row actions, forms, rich-text toolbar, charts, KPI cards, icons, logos, empty and loading states, with exact class strings | Before touching any component |
 | `references/kakoi-prompt-v2.json` | The full spec (the enhanced JSON prompt) | For any rule not covered above |
 
@@ -125,7 +125,7 @@ Keep looping in the same turn. The ledger lives on disk, so a context summary or
 
 The ledger and audit work on any Next.js App Router or React Router app.
 1. Copy `assets/kakoi-tokens.css` in after `@import "tailwindcss"`, and add the Fontshare Satoshi `<link>` to the root layout.
-2. Build the shell (dark frame, always-dark flat sidebar with logo, search, a two-level menu and account, collapsible rail, `.kakoi-canvas` page panel, phone top bar, dock and drawer) from `references/standards-shell.md` §4, keeping the project's own routes, navigation items and permissions.
+2. Build the shell (dark frame, always-dark flat sidebar with logo, search, and a two-level menu, collapsible rail, `.kakoi-canvas` page panel, a header with the page name, light/dark, notifications and account, phone top bar, dock and drawer) from `references/standards-shell.md` §4, keeping the project's own routes, navigation items and permissions.
 3. Move every list onto the universal data table recipe, and every form onto card sections with a title column (`references/standards-components.md`).
 4. If the app offers themes, add the Appearance dialog: colour mode (Light, Dark, System) and preset (Default, Vercel, Tokyo) as two separate choices, saved, and applied by an inline head script before the first paint (`references/standards-shell.md` §7.1).
 5. Add real logos for every brand the app names.

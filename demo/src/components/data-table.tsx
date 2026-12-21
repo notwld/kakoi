@@ -59,7 +59,7 @@ function titleIfCut(e: MouseEvent<HTMLElement>) {
   el.title = el.scrollWidth > el.clientWidth + 1 ? el.innerText : "";
 }
 
-export function DataTable<T extends { id: string }>({ title, titleAs: Title = "h1", noun, rows, loading, columns, tabs, tabOf, filters = [], defaultSort, search, searchText, onClearSearch, actions, bulkActions, createLabel, onCreate }: {
+export function DataTable<T extends { id: string }>({ title, titleAs: Title = "h2", noun, rows, loading, columns, tabs, tabOf, filters = [], defaultSort, search, searchText, onClearSearch, actions, bulkActions, createLabel, onCreate }: {
   title: string; noun: string; rows: T[];
   /** "h2" when the page has its own heading. */
   titleAs?: "h1" | "h2";

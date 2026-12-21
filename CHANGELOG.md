@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0
+
+A header on every page:
+
+- The page name on the left; light/dark, notifications and account on the right. The same three controls are in the bar on phones and tablets.
+- The bell shows a dot while something is unread. Its list marks items as read and opens the record each one is about.
+- The account menu holds Appearance and Log out. The account is no longer in the sidebar, which keeps an Appearance row at the bottom.
+- Pages no longer repeat their name in a tile, and phones open the menu from the dock.
+- JSON prompt 2.5.0.
+
 ## 2.2.0
 
 Motion, all in `kakoi-tokens.css` and all off under reduced motion:

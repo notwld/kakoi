@@ -34,6 +34,6 @@ export const setPreset = (preset: string) => set("theme", "preset", preset);
 
 export function watchTheme(onChange: () => void) {
   const seen = new MutationObserver(onChange);
-  seen.observe(document.documentElement, { attributeFilter: ["data-mode", "data-theme"] });
+  seen.observe(document.documentElement, { attributeFilter: ["data-mode", "data-theme", "class"] });
   return () => seen.disconnect();
 }

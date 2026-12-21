@@ -102,15 +102,18 @@ Light weights (`font-thin`, `font-extralight`, `font-light`) are forced back to 
 
 ## 4. Application shell (dark frame, the default)
 
-A dark frame holds the sidebar; the page is one rounded panel set into it. There is no top bar on desktop: logo, search, pages and account all live in the sidebar. Working code: `demo/src/components/shell.tsx` and `branched-menu.tsx`.
+A dark frame holds the sidebar; the page is one rounded panel set into it. The sidebar has the logo, search and pages. The panel has its own header with the page name, light/dark, notifications and account. Working code: `demo/src/components/shell.tsx`, `header.tsx` and `branched-menu.tsx`.
 
 ### 4.1 Structure
 
 ```
 <div class="app-frame fixed inset-0 flex h-dvh flex-col bg-card lg:flex-row">   ← dark frame from lg
   <header class="lg:hidden">                          ← phones and tablets only
-  <aside class="dark kakoi-rail hidden lg:flex …">    ← logo · search · pages · account
-  <div class="kakoi-canvas …"><main class="app-main …"/></div>   ← the page panel
+  <aside class="dark kakoi-rail hidden lg:flex …">    ← logo · search · pages · Appearance
+  <div class="kakoi-canvas flex-col …">               ← the page panel
+    <header class="max-lg:hidden">                    ← page name · light/dark · bell · account
+    <main class="app-main …"/>                        ← only this scrolls
+  </div>
   <nav dock class="lg:hidden">
 </div>
 ```
@@ -118,7 +121,7 @@ A dark frame holds the sidebar; the page is one rounded panel set into it. There
 **Page panel:**
 
 ```
-kakoi-canvas flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background
+kakoi-canvas flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background
 sm:mx-tile sm:mb-tile sm:rounded-tile sm:ring-1 sm:ring-border/50
 lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame
 ```
@@ -129,22 +132,38 @@ lg:my-1 lg:mr-1 lg:ml-0 lg:rounded-frame
 | sm (640) and up | 12px inset, 28px radius |
 | lg (1024) and up | 4px inside the dark frame, flush to the sidebar, 32px radius |
 
-**Main:** `app-main flex min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`
+**Main:** `app-main flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--page-gap)] overflow-y-auto overscroll-y-contain p-tile max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`
 
 **Tile** (every card and KPI): `min-w-0 rounded-tile border border-edge bg-card p-tile shadow-tile max-sm:rounded-tile-sm`. Define it once as a `Tile` component.
 
-### 4.2 Top bar (below lg only)
+### 4.2 Header
 
-- `sticky top-0 z-40 h-[calc(4rem+env(safe-area-inset-top))] px-tile`: menu button, brand, search, Appearance, avatar.
+**The same three controls at every width, in this order, on the right:** light/dark, notifications, account. The page name is on the left.
+
+**Desktop (from lg),** inside the page panel, above the part that scrolls: `relative z-20 flex h-[calc(2.5rem+var(--space))] flex-none items-center justify-between gap-tile px-tile pt-tile`. It sits on the paper canvas with no tile, border or shadow.
+
+- **Page name:** the page's only `h1`, `text-[1.6rem] leading-8 font-medium tracking-title truncate`. One optional line under it, `text-[13px] text-muted-foreground`. Pages never repeat their name in a tile below; a table on the page gets its own title ("All invoices", `h2`).
+- **Light/dark:** one icon button, a moon in light mode and a sun in dark mode, labelled with what it does ("Switch to dark mode"). It sets Light or Dark; System and the presets stay in Appearance (§7.1).
+- **Notifications:** a bell with a small red dot while something is unread. **No number on it**; the count goes in the accessible name ("Notifications, 2 unread"). It opens a popover, `w-[23rem]`:
+  - top row: "Notifications" and "Mark all as read", which leaves once everything is read;
+  - rows: a `--primary` dot when unread, a title (medium when unread), one muted line, the time on the right;
+  - pressing a row marks it as read and opens the record it is about.
+- **Account:** a round avatar, `size-10 max-lg:size-11`, with a photo or initials on `--primary`. Its menu starts with the name and email, then **Appearance** and **Log out**. List only pages that exist.
+- The account is in one place only. Don't show it in the sidebar too.
+
+**Phones and tablets (below lg):**
+
+- `sticky top-0 z-40 h-[calc(4rem+env(safe-area-inset-top))] px-tile`: logo, page name (`text-base sm:text-[1.1rem]`), search, then the three controls.
+- Phones have no menu button in the bar, because the dock has **Menu**. That leaves room for the page name at 360px. From sm the menu button comes first.
 - From sm the search is a centred pill, `sm:max-w-[40rem] sm:flex-1`. On phones it is an icon that opens the pill over the bar (`absolute inset-x-3 top-2.5 z-30`).
 - `/` and Cmd/Ctrl+K focus the search: the sidebar's on desktop, the top bar's below lg.
-- Icon buttons are outlined circles: `size-10 max-lg:size-11 rounded-full border border-border/80 bg-card hover:border-border-strong hover:bg-muted/60`, icon 20px stroke 2, each with a tooltip.
+- Icon buttons are outlined circles: `size-10 max-lg:size-11 rounded-full border border-border/80 bg-card hover:border-border-strong hover:bg-muted/60`, icon 20px stroke 2, each with a tooltip (hidden while its own popover is open).
 
 ### 4.3 Sidebar (from lg)
 
 - **Always dark, flat, no glow.** The `aside` carries its own `dark` class, so it uses the dark tokens in both modes. It has no card, border, shadow or gradient of its own and sits straight on `--frame`. Width `w-[16.25rem]`, collapsed `w-[76px]`, `transition-[width] duration-150`.
 - **Top:** logo (36px) with product name and one line under it, and the collapse button on the right (`size-10 rounded-full`). Below it the search pill (`h-10`).
-- **Bottom:** avatar, name and role, and the palette button that opens **Appearance** (§7.1), above a `border-sidebar-border` line.
+- **Bottom:** one row, a palette icon and "Appearance", that opens the dialog (§7.1), above a `border-sidebar-border` line.
 - **Pages: a two-level menu with branch lines.**
   - Sections ("Workspace", "Design system") are 36px title rows that fold. Only the section and group around the current page start open; arriving on a page inside a closed one opens it. Rows do not close each other.
   - Rows are 32px with a 16px icon and 15px text, and no counts or badges. A row that holds pages gets a chevron and opens a second level. Two levels are the limit.
@@ -256,9 +275,9 @@ rounded-full border border-edge bg-card/95 px-2 backdrop-blur-md shadow-dock
 **Content padding.** Use `max-lg:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`, so the last card clears the dock.
 
 **Compact header on phones:**
-- The hamburger button (`lg:hidden`) comes first.
+- Logo and page name come first; the menu opens from the dock (§4.2).
 - Search collapses to an icon button. Tapping it overlays the full pill (`absolute inset-x-3 top-2.5 z-30`) and hides the actions with `invisible`.
-- Appearance (the palette button) stays in the bar.
+- Light/dark, the bell and the account stay in the bar. Appearance is in the account menu.
 
 **Stacked page headers** (`form-page.tsx`):
 
